@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import type { Destination, GalleryImage, SubPoint } from "@/lib/types";
+
+const CoordinatePicker = dynamic(() => import("@/components/admin/CoordinatePicker"), { ssr: false });
 
 function slugify(value: string) {
   return value
@@ -49,9 +52,6 @@ export default function DestinationForm({
   const [lat, setLat] = useState(initial?.lat ?? 0);
   const [lng, setLng] = useState(initial?.lng ?? 0);
   const [gmapsUrl, setGmapsUrl] = useState(initial?.gmapsUrl ?? "");
-  const [mapLabel, setMapLabel] = useState(initial?.mapLabel ?? "");
-  const [showInteractive, setShowInteractive] = useState(initial?.showInteractive !== false);
-  const [showPrint, setShowPrint] = useState(initial?.showPrint !== false);
   const [duration, setDuration] = useState(initial?.duration ?? "");
   const [bestTime, setBestTime] = useState(initial?.bestTime ?? "");
   const [access, setAccess] = useState(initial?.access ?? "");
@@ -109,10 +109,7 @@ export default function DestinationForm({
         subPoints: subPoints
           .filter((point) => point.name.trim())
           .map((point) => ({ name: point.name.trim(), lat: Number(point.lat) || 0, lng: Number(point.lng) || 0, note: point.note.trim() })),
-        mapLabel: mapLabel.trim() || name.trim(),
         gmapsUrl: gmapsUrl.trim(),
-        showInteractive,
-        showPrint,
       };
       const next = isNew ? [...list, dest] : list.map((existing) => (existing.id === dest.id ? dest : existing));
       const res = await fetch("/api/content/destinations", {
@@ -155,8 +152,9 @@ export default function DestinationForm({
         <div>
           <h1>{isNew ? "Tambah destinasi" : "Ubah destinasi"}</h1>
           <p className="purpose">
-            Data destinasi dipakai untuk peta interaktif dan peta cetak A4/A1. Isi koordinat, label peta, cerita, dan dokumentasi tempat
-            ini. Nama halaman dan peta master plan diatur di kode situs.
+            Data destinasi dipakai untuk tab Peta Navigasi: titik di peta, rute perjalanan, dan tombol Google Maps. Isi koordinat dengan
+            bantuan citra satelit di bawah, lalu lengkapi cerita dan dokumentasi tempat ini. Peta citra satelit buatan tim Geo-Digital
+            Initiative diatur di menu Peta.
           </p>
         </div>
         <div className="admin-actions">
@@ -173,14 +171,13 @@ export default function DestinationForm({
         <h2>Cara mengisi</h2>
         <ol>
           <li>Isi nama dan pilih kategori. Kode unik terisi otomatis dari nama untuk destinasi baru.</li>
-          <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis dari koordinat.</li>
-          <li>Isi label peta singkat; label ini dipakai di peta cetak A4/A1 yang rasionya sama dengan peta digital.</li>
-          <li>Atur centang tampil di peta interaktif dan peta cetak sesuai kebutuhan.</li>
-          <li>Lengkapi fasilitas dan tips satu butir per baris, unggah foto, lalu tambahkan titik detail bila ada.</li>
+          <li>Klik peta citra satelit di bagian Peta dan lokasi untuk mengisi lintang dan bujur; angkanya juga bisa ditulis langsung dengan titik desimal.</li>
+          <li>Tautan Google Maps terisi otomatis dari koordinat bila dikosongkan.</li>
+          <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail bila ada.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
-          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724. Label peta: Rumah Betang. Durasi: 1 sampai 2 jam.
+          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724. Durasi: 1 sampai 2 jam.
         </p>
       </div>
 
@@ -226,11 +223,6 @@ export default function DestinationForm({
             </select>
             <span className="ed-help">Menentukan warna titik dan filter di halaman Pariwisata.</span>
           </div>
-          <div className="ed-field">
-            <label htmlFor="dest-map-label">Label peta</label>
-            <input id="dest-map-label" type="text" value={mapLabel} onChange={(event) => setMapLabel(event.target.value)} placeholder="Contoh: Rumah Betang" maxLength={28} />
-            <span className="ed-help">Teks pendek pada peta cetak A4/A1. Kosongkan untuk memakai nama destinasi.</span>
-          </div>
         </div>
 
         <div className="ed-field">
@@ -252,6 +244,18 @@ export default function DestinationForm({
             Buka koordinat di Google Maps
           </a>
         </div>
+        <div className="ed-field">
+          <span className="ed-label">Peta acuan koordinat (citra satelit)</span>
+          <CoordinatePicker
+            lat={lat}
+            lng={lng}
+            onPick={(nextLat, nextLng) => {
+              setLat(nextLat);
+              setLng(nextLng);
+            }}
+          />
+          <span className="ed-help">Klik peta untuk memindahkan titik. Lintang dan bujur di bawah otomatis mengikuti titik yang dipilih.</span>
+        </div>
         <div className="ed-grid-2">
           <div className="ed-field">
             <label htmlFor="dest-lat">Lintang</label>
@@ -268,22 +272,6 @@ export default function DestinationForm({
           <label htmlFor="dest-gmaps">Tautan Google Maps (opsional)</label>
           <input id="dest-gmaps" type="text" value={gmapsUrl} onChange={(event) => setGmapsUrl(event.target.value)} placeholder={autoLink} />
           <span className="ed-help">Kosongkan agar tombol Buka di Google Maps memakai tautan otomatis dari koordinat di atas.</span>
-        </div>
-        <div className="ed-grid-2">
-          <div className="ed-field">
-            <label className="ed-check">
-              <input type="checkbox" checked={showInteractive} onChange={(event) => setShowInteractive(event.target.checked)} />
-              Tampil di peta interaktif
-            </label>
-            <span className="ed-help">Peta Leaflet dan tombol Google Maps di halaman Pariwisata.</span>
-          </div>
-          <div className="ed-field">
-            <label className="ed-check">
-              <input type="checkbox" checked={showPrint} onChange={(event) => setShowPrint(event.target.checked)} />
-              Tampil di peta cetak A4/A1
-            </label>
-            <span className="ed-help">Titik ini ikut dicetak pada peta buatan sendiri berasio A.</span>
-          </div>
         </div>
       </div>
 

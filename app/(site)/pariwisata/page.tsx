@@ -13,7 +13,7 @@ export default async function PariwisataPage() {
       <PageHeader crumb="Pariwisata" eyebrow={db.tourism.eyebrow} title={db.tourism.title} lede={db.tourism.lede} />
       <section className="section page-body">
         <div className="shell">
-          <Tourism tourism={db.tourism} />
+          <Tourism tourism={db.tourism} maps={db.customMaps} />
         </div>
       </section>
     </>

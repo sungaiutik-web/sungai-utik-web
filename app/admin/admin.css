@@ -1058,3 +1058,21 @@
 .rte-editor.prose ul li::marker {
   color: var(--red);
 }
+
+.coord-picker {
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: #101010;
+}
+
+.coord-picker .leaflet-container {
+  background: #101010;
+}
+
+.pin--picked {
+  background: var(--red);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 4px rgba(207, 10, 22, 0.32);
+}

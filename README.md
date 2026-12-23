@@ -25,7 +25,7 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/` | Hero dinding foto, lalu ringkasan Tentang, Pariwisata, Informasi, Kontak |
 | `/tentang` | Cerita dusun, angka kunci, praktik adat, galeri |
 | `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
-| `/pariwisata` | Peta Leaflet interaktif, filter kategori, detail destinasi, peta master plan |
+| `/pariwisata` | Dua tab peta: Peta Navigasi (titik destinasi, filter kategori, detail, rute perjalanan, tombol Google Maps) dan Peta Citra Satelit (peta buatan tim Geo-Digital Initiative atau citra satelit dengan titik destinasi) |
 | `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
 | `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
 | `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |
@@ -63,7 +63,8 @@ Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada
 | --- | --- |
 | Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
 | Berita | Daftar berita dengan pencarian dan filter; editor dibuka sebagai halaman penuh tanpa pop-up, tulisan langsung tampil terformat, unggah sampul dan galeri, berita unggulan |
-| Destinasi | Daftar destinasi dan halaman editor penuh. Field khusus peta untuk dua tampilan: koordinat, tautan Google Maps, label peta cetak A4/A1, centang tampil di peta interaktif dan peta cetak, dokumentasi, fasilitas, tips, titik detail |
+| Destinasi | Daftar destinasi dan halaman editor penuh. Formulir memuat peta citra satelit sebagai acuan koordinat (klik peta mengisi lintang dan bujur), tautan Google Maps, cerita, fasilitas, tips, dokumentasi, titik detail |
+| Peta | Mengunggah peta buatan tim Geo-Digital Initiative untuk tab Peta Citra Satelit: judul, deskripsi, gambar, urut, sunting dan hapus |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
 Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
@@ -88,7 +89,8 @@ oleh `components/ArticleContent.tsx`. Konten lama berformat Markdown dikonversi 
 
 Proyek Supabase berisi:
 
-- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, label peta cetak, tautan Google Maps, centang tampil di peta interaktif dan peta cetak, dokumentasi, fasilitas, tips, titik detail, urutan).
+- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, tautan Google Maps, dokumentasi, fasilitas, tips, titik detail, urutan).
+- `custom_maps`: peta citra satelit buatan tim Geo-Digital Initiative (id, judul, deskripsi, gambar, urutan).
 - `news`: berita (id, slug, judul, kategori, tanggal, ringkasan, isi Markdown, sampul, galeri, penulis, unggulan, urutan).
 - `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
 - `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
@@ -107,7 +109,8 @@ Berkas SQL:
 ```
 supabase/migrations/0001_init.sql          is_admin(), RLS, grants, bucket media, admin_whitelist
 supabase/migrations/0002_content_tables.sql tabel destinations dan news, hapus site_content
-supabase/migrations/0003_destination_map_fields.sql field peta untuk dua tampilan destinasi
+supabase/migrations/0003_destination_map_fields.sql field peta destinasi (sebagian diganti oleh 0004)
+supabase/migrations/0004_custom_maps_and_routes.sql tabel custom_maps, hapus centang dan label peta cetak
 supabase/seed.sql                          isi awal destinasi dan berita dari data/db.json
 ```
 

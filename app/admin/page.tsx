@@ -8,6 +8,7 @@ export default async function AdminDashboard() {
   const stats = [
     { value: db.news.items.length, label: "Berita tersimpan" },
     { value: db.tourism.destinations.length, label: "Destinasi di peta" },
+    { value: db.customMaps.length, label: "Peta citra satelit" },
     { value: db.messages.length, label: "Pesan masuk" },
   ];
 
@@ -31,7 +32,7 @@ export default async function AdminDashboard() {
       <div className="guide">
         <h2>Cara kerja admin</h2>
         <ol>
-          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk peta pariwisata, atau Pesan Masuk untuk pesan tamu.</li>
+          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta, Peta untuk peta citra satelit, atau Pesan Masuk untuk pesan tamu.</li>
           <li>Baca kotak Cara mengisi di bagian atas setiap halaman. Isinya menjelaskan fungsi kolom dan contoh pengisian.</li>
           <li>Ubah isian, lalu tekan Simpan perubahan. Tombol Lihat di halaman membuka bagian itu di situs.</li>
           <li>Periksa kembali hasilnya di situs. Jika ada salah, kembali ke admin dan sunting lagi.</li>
@@ -62,6 +63,11 @@ export default async function AdminDashboard() {
           <strong>Destinasi pariwisata</strong>
           <span>Titik peta, kategori, koordinat, dokumentasi, fasilitas, tips, dan titik detail tiap destinasi.</span>
           <em>{db.tourism.destinations.length} destinasi</em>
+        </Link>
+        <Link className="menu-card" href="/admin/peta">
+          <strong>Peta citra satelit</strong>
+          <span>Mengunggah peta buatan tim Geo-Digital Initiative untuk tab Peta Citra Satelit di halaman Pariwisata.</span>
+          <em>{db.customMaps.length} peta</em>
         </Link>
         <Link className="menu-card" href="/admin/pesan">
           <strong>Pesan masuk</strong>

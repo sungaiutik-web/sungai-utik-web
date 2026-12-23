@@ -214,10 +214,7 @@
             "note": "Ruang tinggal keluarga penghuni."
           }
         ],
-        "mapLabel": "Rumah Betang",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "hutan-adat",
@@ -262,10 +259,7 @@
             "note": "Sumber air yang dijaga warga."
           }
         ],
-        "mapLabel": "Hutan Adat",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "sungai-utik",
@@ -300,10 +294,7 @@
             "note": "Titik naik perahu bersama pemandu."
           }
         ],
-        "mapLabel": "Sungai Utik",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "tenun-dan-kriya",
@@ -335,10 +326,7 @@
           }
         ],
         "subPoints": [],
-        "mapLabel": "Tenun & Kriya",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "dapur-betang",
@@ -370,10 +358,7 @@
           }
         ],
         "subPoints": [],
-        "mapLabel": "Dapur Betang",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "homestay-warga",
@@ -402,10 +387,7 @@
           }
         ],
         "subPoints": [],
-        "mapLabel": "Homestay",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
       },
       {
         "id": "balai-pertemuan",
@@ -437,10 +419,65 @@
           }
         ],
         "subPoints": [],
-        "mapLabel": "Balai Pertemuan",
-        "gmapsUrl": "",
-        "showInteractive": true,
-        "showPrint": true
+        "gmapsUrl": ""
+      }
+    ],
+    "routes": [
+      {
+        "id": "putussibau",
+        "name": "Dari Putussibau",
+        "duration": "sekitar 1 jam",
+        "desc": "Jalan darat dari Putussibau ke arah timur menuju Dusun Sungai Utik. Kondisi jalan mengikuti musim.",
+        "points": [
+          [
+            0.8421,
+            112.3235
+          ],
+          [
+            0.8576,
+            112.3392
+          ],
+          [
+            0.8782,
+            112.3541
+          ],
+          [
+            0.8954,
+            112.3625
+          ],
+          [
+            0.9042,
+            112.3724
+          ]
+        ]
+      },
+      {
+        "id": "badau",
+        "name": "Dari PLBN Badau",
+        "duration": "sekitar 3 jam",
+        "desc": "Rute dari perbatasan Badau melewati jalan kabupaten menuju hulu Kapuas lalu ke Dusun Sungai Utik.",
+        "points": [
+          [
+            0.9892,
+            112.0854
+          ],
+          [
+            0.9681,
+            112.1452
+          ],
+          [
+            0.9413,
+            112.2237
+          ],
+          [
+            0.9187,
+            112.3012
+          ],
+          [
+            0.9042,
+            112.3724
+          ]
+        ]
       }
     ]
   },
@@ -715,5 +752,6 @@
       }
     ]
   },
-  "messages": []
+  "messages": [],
+  "customMaps": []
 }

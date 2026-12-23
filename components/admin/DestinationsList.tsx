@@ -54,9 +54,9 @@ export default function DestinationsList({
         <div>
           <h1>Destinasi pariwisata</h1>
           <p className="purpose">
-            Mengatur titik yang tampil di peta Pariwisata. Data yang sama dipakai untuk dua tampilan di situs: peta interaktif
-            (Google Maps dan Leaflet) dan peta cetak buatan sendiri berukuran A4 atau A1 dengan rasio yang sama. Teks halaman, master
-            plan, dan kategori tetap di kode situs.
+            Mengatur titik yang tampil di tab Peta Navigasi halaman Pariwisata. Titik dipakai bersama rute perjalanan dan tombol Google
+            Maps. Peta citra satelit buatan tim Geo-Digital Initiative diatur di menu Peta. Teks halaman dan kategori tetap di kode
+            situs.
           </p>
         </div>
         <div className="admin-actions">
@@ -75,12 +75,12 @@ export default function DestinationsList({
           <li>Tekan Tambah destinasi untuk membuka halaman editor destinasi.</li>
           <li>Isi nama, kategori, ringkasan, dan deskripsi cerita tempat itu.</li>
           <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis dari koordinat.</li>
-          <li>Tulis label peta singkat untuk peta cetak, lalu centang tampil di peta interaktif dan peta cetak sesuai kebutuhan.</li>
+          <li>Gunakan peta citra satelit di formulir sebagai acuan: klik peta untuk mengisi lintang dan bujur otomatis.</li>
           <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail di dalam destinasi.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
-          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724. Label peta: Rumah Betang. Tampil di kedua peta.
+          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724.
         </p>
       </div>
 
@@ -114,8 +114,7 @@ export default function DestinationsList({
                 <div>
                   <h3>{dest.name}</h3>
                   <p className="meta">
-                    <b>{label(dest.category)}</b> · {dest.lat.toFixed(4)}, {dest.lng.toFixed(4)} · Peta interaktif:{" "}
-                    {dest.showInteractive === false ? "tidak" : "ya"} · Peta cetak: {dest.showPrint === false ? "tidak" : "ya"}
+                    <b>{label(dest.category)}</b> · {dest.lat.toFixed(4)}, {dest.lng.toFixed(4)}
                   </p>
                 </div>
                 <div className="row-tools">

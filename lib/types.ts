@@ -56,10 +56,22 @@ export type Destination = {
   tips: string[];
   images: GalleryImage[];
   subPoints: SubPoint[];
-  mapLabel: string;
   gmapsUrl: string;
-  showInteractive: boolean;
-  showPrint: boolean;
+};
+
+export type Route = {
+  id: string;
+  name: string;
+  duration: string;
+  desc: string;
+  points: [number, number][];
+};
+
+export type CustomMap = {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
 };
 
 export type TourismContent = {
@@ -75,6 +87,7 @@ export type TourismContent = {
     zoom: number;
   };
   categories: { id: string; label: string }[];
+  routes: Route[];
   destinations: Destination[];
 };
 
@@ -144,6 +157,7 @@ export type Database = {
   information: InformationContent;
   news: NewsContent;
   contact: ContactContent;
+  customMaps: CustomMap[];
   messages: Message[];
 };
 

@@ -3,7 +3,7 @@ import path from "path";
 import seedData from "@/data/db.json";
 import { cleanHtml } from "./sanitize";
 import { createSupabaseServer, supabaseConfigured } from "./supabase/server";
-import type { Database, Destination, Message, NewsItem } from "./types";
+import type { CustomMap, Database, Destination, Message, NewsItem } from "./types";
 
 const DIR = path.join(process.cwd(), "data");
 const FILE = path.join(DIR, "db.json");
@@ -12,10 +12,11 @@ function readJson(): Database {
   return JSON.parse(fs.readFileSync(FILE, "utf8")) as Database;
 }
 
-function writeJson(section: "news" | "destinations" | "messages", value: unknown) {
+function writeJson(section: "news" | "destinations" | "messages" | "maps", value: unknown) {
   const db = readJson();
   if (section === "news") db.news.items = value as NewsItem[];
   else if (section === "destinations") db.tourism.destinations = value as Destination[];
+  else if (section === "maps") db.customMaps = value as CustomMap[];
   else db.messages = value as Message[];
   const tmp = path.join(DIR, `db.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
@@ -37,11 +38,10 @@ type DestRow = {
   tips: string[] | null;
   images: Destination["images"] | null;
   sub_points: Destination["subPoints"] | null;
-  map_label: string;
   gmaps_url: string;
-  show_interactive: boolean;
-  show_print: boolean;
 };
+
+type MapRow = { id: string; title: string; description: string; image: string };
 
 type NewsRow = {
   id: string;
@@ -75,10 +75,7 @@ function mapDestination(row: DestRow): Destination {
     tips: row.tips ?? [],
     images: row.images ?? [],
     subPoints: row.sub_points ?? [],
-    mapLabel: row.map_label ?? "",
     gmapsUrl: row.gmaps_url ?? "",
-    showInteractive: row.show_interactive !== false,
-    showPrint: row.show_print !== false,
   };
 }
 
@@ -106,9 +103,10 @@ function mapMessage(row: MessageRow): Message {
 export async function getDb(): Promise<Database> {
   if (!supabaseConfigured) return readJson();
   const supabase = await createSupabaseServer();
-  const [destRes, newsRes, msgRes] = await Promise.all([
+  const [destRes, newsRes, mapRes, msgRes] = await Promise.all([
     supabase.from("destinations").select("*").order("sort", { ascending: true }),
     supabase.from("news").select("*").order("sort", { ascending: true }),
+    supabase.from("custom_maps").select("id, title, description, image").order("sort", { ascending: true }),
     supabase.from("messages").select("id, name, contact, body, created_at").order("created_at", { ascending: false }),
   ]);
   if (destRes.error) throw new Error(`Gagal membaca destinasi: ${destRes.error.message}`);
@@ -117,6 +115,12 @@ export async function getDb(): Promise<Database> {
   const base = JSON.parse(JSON.stringify(seedData)) as Database;
   base.tourism.destinations = (destRes.data as DestRow[]).map(mapDestination);
   base.news.items = (newsRes.data as NewsRow[]).map(mapNews);
+  base.customMaps = mapRes.error ? [] : ((mapRes.data as MapRow[]) ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description ?? "",
+    image: row.image ?? "",
+  }));
   base.messages = msgRes.error ? [] : ((msgRes.data as MessageRow[]) ?? []).map(mapMessage);
   return base;
 }
@@ -175,10 +179,7 @@ export async function saveDestinations(list: Destination[]): Promise<void> {
     tips: dest.tips ?? [],
     images: dest.images ?? [],
     sub_points: dest.subPoints ?? [],
-    map_label: dest.mapLabel ?? "",
     gmaps_url: dest.gmapsUrl ?? "",
-    show_interactive: dest.showInteractive !== false,
-    show_print: dest.showPrint !== false,
     sort: index,
     updated_at: new Date().toISOString(),
   }));
@@ -225,4 +226,31 @@ export async function addMessage(input: { id: string; name: string; contact: str
     .single();
   if (error) throw new Error(`Gagal menyimpan pesan: ${error.message}`);
   return mapMessage(data as MessageRow);
+}
+
+
+export async function saveCustomMaps(list: CustomMap[]): Promise<void> {
+  if (!supabaseConfigured) {
+    writeJson("maps", list);
+    return;
+  }
+  const supabase = await createSupabaseServer();
+  const rows = list.map((map, index) => ({
+    id: map.id,
+    title: map.title,
+    description: map.description ?? "",
+    image: map.image ?? "",
+    sort: index,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length > 0) {
+    const { error } = await supabase.from("custom_maps").upsert(rows, { onConflict: "id" });
+    if (error) throw new Error(`Gagal menyimpan peta: ${error.message}`);
+  }
+  const ids = rows.map((row) => row.id);
+  const del = supabase.from("custom_maps").delete();
+  const { error: delError } = ids.length
+    ? await del.not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`)
+    : await del.neq("id", "");
+  if (delError) throw new Error(`Gagal menghapus peta: ${delError.message}`);
 }
