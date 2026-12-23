@@ -84,6 +84,18 @@ function Detail({
           </ul>
         ) : null}
 
+        <a
+          className="gmaps-link"
+          href={dest.gmapsUrl || `https://www.google.com/maps/search/?api=1&query=${dest.lat},${dest.lng}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buka di Google Maps
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+
         {dest.subPoints.length > 0 ? (
           <>
             <p className="block-title" style={{ marginTop: 20 }}>
@@ -107,16 +119,20 @@ function Detail({
 export default function Tourism({ tourism }: { tourism: TourismContent }) {
   const [view, setView] = useState<"destinations" | "master">("destinations");
   const [category, setCategory] = useState("all");
-  const [selectedId, setSelectedId] = useState<string>(tourism.destinations[0]?.id ?? "");
+  const interactive = useMemo(
+    () => tourism.destinations.filter((d) => d.showInteractive !== false),
+    [tourism.destinations]
+  );
+  const [selectedId, setSelectedId] = useState<string>(interactive[0]?.id ?? "");
   const [picked, setPicked] = useState(false);
 
   const categoryLabel = (id: string) => tourism.categories.find((c) => c.id === id)?.label ?? id;
 
-  const selected = tourism.destinations.find((d) => d.id === selectedId) ?? null;
+  const selected = interactive.find((d) => d.id === selectedId) ?? null;
 
   const filtered = useMemo(
-    () => tourism.destinations.filter((d) => category === "all" || d.category === category),
-    [tourism.destinations, category]
+    () => interactive.filter((d) => category === "all" || d.category === category),
+    [interactive, category]
   );
 
   const toPoint = (d: Destination, i: number): MapPoint => ({
@@ -128,8 +144,8 @@ export default function Tourism({ tourism }: { tourism: TourismContent }) {
     index: i,
   });
 
-  const filteredPoints = filtered.map((d) => toPoint(d, tourism.destinations.findIndex((x) => x.id === d.id)));
-  const allPoints = tourism.destinations.map(toPoint);
+  const filteredPoints = filtered.map((d) => toPoint(d, interactive.findIndex((x) => x.id === d.id)));
+  const allPoints = interactive.map(toPoint);
 
   const defaultCenter: [number, number] = [tourism.masterPlan.lat, tourism.masterPlan.lng];
 

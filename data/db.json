@@ -213,7 +213,11 @@
             "lng": 112.3721,
             "note": "Ruang tinggal keluarga penghuni."
           }
-        ]
+        ],
+        "mapLabel": "Rumah Betang",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "hutan-adat",
@@ -257,7 +261,11 @@
             "lng": 112.3641,
             "note": "Sumber air yang dijaga warga."
           }
-        ]
+        ],
+        "mapLabel": "Hutan Adat",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "sungai-utik",
@@ -291,7 +299,11 @@
             "lng": 112.3729,
             "note": "Titik naik perahu bersama pemandu."
           }
-        ]
+        ],
+        "mapLabel": "Sungai Utik",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "tenun-dan-kriya",
@@ -322,7 +334,11 @@
             "caption": "Kegiatan budaya warga."
           }
         ],
-        "subPoints": []
+        "subPoints": [],
+        "mapLabel": "Tenun & Kriya",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "dapur-betang",
@@ -353,7 +369,11 @@
             "caption": "Sajian dari bahan lokal."
           }
         ],
-        "subPoints": []
+        "subPoints": [],
+        "mapLabel": "Dapur Betang",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "homestay-warga",
@@ -381,7 +401,11 @@
             "caption": "Kebersamaan warga di rumah betang."
           }
         ],
-        "subPoints": []
+        "subPoints": [],
+        "mapLabel": "Homestay",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       },
       {
         "id": "balai-pertemuan",
@@ -412,7 +436,11 @@
             "caption": "Suasana malam di halaman betang."
           }
         ],
-        "subPoints": []
+        "subPoints": [],
+        "mapLabel": "Balai Pertemuan",
+        "gmapsUrl": "",
+        "showInteractive": true,
+        "showPrint": true
       }
     ]
   },

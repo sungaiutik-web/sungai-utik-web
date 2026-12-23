@@ -632,39 +632,6 @@
   gap: 6px;
 }
 
-.editor-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: clamp(10px, 3vw, 36px);
-  overflow: auto;
-  background: rgba(12, 12, 12, 0.72);
-}
-
-.editor-modal {
-  width: min(760px, 100%);
-  margin: auto;
-  padding: clamp(18px, 3vw, 28px);
-  border-radius: var(--r-lg);
-  background: var(--white);
-}
-
-.editor-modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.editor-modal-head h2 {
-  font-size: 1.2rem;
-  letter-spacing: -0.03em;
-}
-
 .ed-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

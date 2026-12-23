@@ -62,8 +62,8 @@ Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada
 | Menu | Mengatur |
 | --- | --- |
 | Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
-| Berita | Editor langsung tampil terformat seperti halaman artikel, unggah sampul dan galeri, berita unggulan |
-| Destinasi | Titik peta: nama, kategori, koordinat, dokumentasi, fasilitas, tips, titik detail |
+| Berita | Daftar berita dengan pencarian dan filter; editor dibuka sebagai halaman penuh tanpa pop-up, tulisan langsung tampil terformat, unggah sampul dan galeri, berita unggulan |
+| Destinasi | Daftar destinasi dan halaman editor penuh. Field khusus peta untuk dua tampilan: koordinat, tautan Google Maps, label peta cetak A4/A1, centang tampil di peta interaktif dan peta cetak, dokumentasi, fasilitas, tips, titik detail |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
 Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
@@ -88,7 +88,7 @@ oleh `components/ArticleContent.tsx`. Konten lama berformat Markdown dikonversi 
 
 Proyek Supabase berisi:
 
-- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, dokumentasi, fasilitas, tips, titik detail, urutan).
+- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, label peta cetak, tautan Google Maps, centang tampil di peta interaktif dan peta cetak, dokumentasi, fasilitas, tips, titik detail, urutan).
 - `news`: berita (id, slug, judul, kategori, tanggal, ringkasan, isi Markdown, sampul, galeri, penulis, unggulan, urutan).
 - `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
 - `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
@@ -107,6 +107,7 @@ Berkas SQL:
 ```
 supabase/migrations/0001_init.sql          is_admin(), RLS, grants, bucket media, admin_whitelist
 supabase/migrations/0002_content_tables.sql tabel destinations dan news, hapus site_content
+supabase/migrations/0003_destination_map_fields.sql field peta untuk dua tampilan destinasi
 supabase/seed.sql                          isi awal destinasi dan berita dari data/db.json
 ```
 

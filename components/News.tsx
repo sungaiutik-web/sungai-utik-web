@@ -34,8 +34,10 @@ export default function News({ news }: { news: NewsContent }) {
   );
 
   const usedCategories = useMemo(() => {
-    const used = new Set(news.items.map((item) => item.category));
-    return news.categories.filter((category) => used.has(category));
+    const used = [...new Set(news.items.map((item) => item.category))];
+    const ordered = news.categories.filter((category) => used.includes(category));
+    const extras = used.filter((category) => !news.categories.includes(category));
+    return [...ordered, ...extras];
   }, [news]);
 
   const counts = useMemo(() => {

@@ -56,6 +56,10 @@ export type Destination = {
   tips: string[];
   images: GalleryImage[];
   subPoints: SubPoint[];
+  mapLabel: string;
+  gmapsUrl: string;
+  showInteractive: boolean;
+  showPrint: boolean;
 };
 
 export type TourismContent = {

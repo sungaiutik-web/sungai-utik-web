@@ -37,6 +37,10 @@ type DestRow = {
   tips: string[] | null;
   images: Destination["images"] | null;
   sub_points: Destination["subPoints"] | null;
+  map_label: string;
+  gmaps_url: string;
+  show_interactive: boolean;
+  show_print: boolean;
 };
 
 type NewsRow = {
@@ -71,6 +75,10 @@ function mapDestination(row: DestRow): Destination {
     tips: row.tips ?? [],
     images: row.images ?? [],
     subPoints: row.sub_points ?? [],
+    mapLabel: row.map_label ?? "",
+    gmapsUrl: row.gmaps_url ?? "",
+    showInteractive: row.show_interactive !== false,
+    showPrint: row.show_print !== false,
   };
 }
 
@@ -167,6 +175,10 @@ export async function saveDestinations(list: Destination[]): Promise<void> {
     tips: dest.tips ?? [],
     images: dest.images ?? [],
     sub_points: dest.subPoints ?? [],
+    map_label: dest.mapLabel ?? "",
+    gmaps_url: dest.gmapsUrl ?? "",
+    show_interactive: dest.showInteractive !== false,
+    show_print: dest.showPrint !== false,
     sort: index,
     updated_at: new Date().toISOString(),
   }));
