@@ -30,6 +30,7 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
 | `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |
 | `/kontak` | Alamat, waktu kunjungan, kanal resmi, formulir pesan |
+| `/arutala-2027` | Profil PMKM ARUTALA 2027: empat program kerja, 38 mahasiswa, susunan kepanitiaan dan divisi |
 | `/admin` | Panel admin |
 
 Navigasi memakai tautan halaman dengan penanda halaman aktif. Perpindahan halaman selalu mulai
