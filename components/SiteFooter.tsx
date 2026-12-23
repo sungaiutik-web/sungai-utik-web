@@ -3,8 +3,6 @@ import { MessageCircle } from "lucide-react";
 import { KONTRIBUTOR_LOGOS } from "@/lib/kontributor";
 import { SITE_NAV } from "@/lib/sections";
 
-const LOOP_LOGOS = [...KONTRIBUTOR_LOGOS, ...KONTRIBUTOR_LOGOS, ...KONTRIBUTOR_LOGOS];
-
 function InstagramIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -18,7 +16,6 @@ function InstagramIcon() {
 const CONTACT = {
   phone: "+62 856-5241-7928",
   whatsapp: "https://wa.me/6285652417928",
-  person: "Yulius Kelabo, Ketua Pokdarwis Keling Menua",
   instagram: [
     { handle: "@desawisatasungaiutik", href: "https://www.instagram.com/desawisatasungaiutik" },
     { handle: "@festivalrimba.sungaiutik", href: "https://www.instagram.com/festivalrimba.sungaiutik" },
@@ -65,7 +62,6 @@ export default function SiteFooter() {
                   <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                     {CONTACT.phone}
                   </a>
-                  <span>{CONTACT.person}</span>
                 </div>
               </li>
               {CONTACT.instagram.map((account) => (
@@ -83,19 +79,13 @@ export default function SiteFooter() {
 
           <div className="footer-col footer-contrib">
             <p className="footer-col-title">Kontributor</p>
-            <div className="logoloop" role="img" aria-label="Logo kontributor: HMTL, Universitas Tanjungpura, PMKM ARUTALA 2027">
-              <div className="logoloop-track">
-                {[0, 1].map((copy) => (
-                  <div className="logoloop-group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
-                    {LOOP_LOGOS.map((logo, index) => (
-                      <span className="logo-tile" key={index} data-logo={logo.id} title={logo.name}>
-                        <img src={logo.src} alt="" loading="lazy" />
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ul className="contrib-logos" aria-label="Logo kontributor: HMTL, Universitas Tanjungpura, PMKM ARUTALA 2027">
+              {KONTRIBUTOR_LOGOS.map((logo) => (
+                <li className="logo-tile" key={logo.id} data-logo={logo.id} title={logo.name}>
+                  <img src={logo.src} alt={logo.name} loading="lazy" />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
