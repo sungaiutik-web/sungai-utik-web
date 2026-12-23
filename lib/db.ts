@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
+import seedData from "@/data/db.json";
 import { createSupabaseServer, supabaseConfigured } from "./supabase/server";
-import type { Database, Message, SectionKey } from "./types";
+import type { Database, Destination, Message, NewsItem } from "./types";
 
 const DIR = path.join(process.cwd(), "data");
 const FILE = path.join(DIR, "db.json");
@@ -10,70 +11,195 @@ function readJson(): Database {
   return JSON.parse(fs.readFileSync(FILE, "utf8")) as Database;
 }
 
-function writeJsonSection<K extends SectionKey>(section: K, value: Database[K]) {
+function writeJson(section: "news" | "destinations" | "messages", value: unknown) {
   const db = readJson();
-  db[section] = value;
+  if (section === "news") db.news.items = value as NewsItem[];
+  else if (section === "destinations") db.tourism.destinations = value as Destination[];
+  else db.messages = value as Message[];
   const tmp = path.join(DIR, `db.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
   fs.renameSync(tmp, FILE);
 }
 
-const DECLARED_KEYS: SectionKey[] = ["hero", "about", "organization", "tourism", "information", "news", "contact"];
+type DestRow = {
+  id: string;
+  name: string;
+  category: string;
+  lat: number;
+  lng: number;
+  summary: string;
+  description: string;
+  duration: string;
+  best_time: string;
+  access: string;
+  facilities: string[] | null;
+  tips: string[] | null;
+  images: Destination["images"] | null;
+  sub_points: Destination["subPoints"] | null;
+};
 
-function mapMessage(row: { id: string; name: string; contact: string; body: string; created_at: string }): Message {
+type NewsRow = {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  date: string;
+  excerpt: string;
+  content: string;
+  cover: string;
+  gallery: string[] | null;
+  author: string;
+  featured: boolean;
+};
+
+type MessageRow = { id: string; name: string; contact: string; body: string; created_at: string };
+
+function mapDestination(row: DestRow): Destination {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    lat: Number(row.lat),
+    lng: Number(row.lng),
+    summary: row.summary ?? "",
+    description: row.description ?? "",
+    duration: row.duration ?? "",
+    bestTime: row.best_time ?? "",
+    access: row.access ?? "",
+    facilities: row.facilities ?? [],
+    tips: row.tips ?? [],
+    images: row.images ?? [],
+    subPoints: row.sub_points ?? [],
+  };
+}
+
+function mapNews(row: NewsRow): NewsItem {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    category: row.category,
+    date: String(row.date ?? "").slice(0, 10),
+    excerpt: row.excerpt ?? "",
+    body: [],
+    content: row.content ?? "",
+    cover: row.cover ?? "",
+    gallery: row.gallery ?? [],
+    author: row.author ?? "",
+    featured: Boolean(row.featured),
+  };
+}
+
+function mapMessage(row: MessageRow): Message {
   return { id: row.id, name: row.name, contact: row.contact, body: row.body, createdAt: row.created_at };
 }
 
 export async function getDb(): Promise<Database> {
-  if (supabaseConfigured) {
-    const supabase = await createSupabaseServer();
-    const { data: rows, error } = await supabase.from("site_content").select("key, value");
-    if (error) throw new Error(`Gagal membaca konten: ${error.message}`);
-    const db = readJson() as Database;
-    for (const row of rows ?? []) {
-      const key = row.key as SectionKey;
-      if ((DECLARED_KEYS as string[]).includes(key)) {
-        (db as unknown as Record<string, unknown>)[key] = row.value;
-      }
-    }
-    const { data: msgs, error: msgError } = await supabase
-      .from("messages")
-      .select("id, name, contact, body, created_at")
-      .order("created_at", { ascending: false });
-    db.messages = msgError ? [] : (msgs ?? []).map(mapMessage);
-    return db;
-  }
-  return readJson();
+  if (!supabaseConfigured) return readJson();
+  const supabase = await createSupabaseServer();
+  const [destRes, newsRes, msgRes] = await Promise.all([
+    supabase.from("destinations").select("*").order("sort", { ascending: true }),
+    supabase.from("news").select("*").order("sort", { ascending: true }),
+    supabase.from("messages").select("id, name, contact, body, created_at").order("created_at", { ascending: false }),
+  ]);
+  if (destRes.error) throw new Error(`Gagal membaca destinasi: ${destRes.error.message}`);
+  if (newsRes.error) throw new Error(`Gagal membaca berita: ${newsRes.error.message}`);
+
+  const base = JSON.parse(JSON.stringify(seedData)) as Database;
+  base.tourism.destinations = (destRes.data as DestRow[]).map(mapDestination);
+  base.news.items = (newsRes.data as NewsRow[]).map(mapNews);
+  base.messages = msgRes.error ? [] : ((msgRes.data as MessageRow[]) ?? []).map(mapMessage);
+  return base;
 }
 
-export async function writeSection<K extends SectionKey>(section: K, value: Database[K]): Promise<void> {
+export async function saveNews(items: NewsItem[]): Promise<void> {
   if (!supabaseConfigured) {
-    writeJsonSection(section, value);
+    writeJson("news", items);
     return;
   }
   const supabase = await createSupabaseServer();
-  if (section === "messages") {
-    const list = value as Message[];
-    const keepIds = list.filter((m) => /^[0-9a-f-]{36}$/i.test(m.id)).map((m) => m.id);
-    const del = supabase.from("messages").delete();
-    const { error: delError } = keepIds.length
-      ? await del.not("id", "in", `(${keepIds.join(",")})`)
-      : await del.neq("id", "00000000-0000-0000-0000-000000000000");
-    if (delError) throw new Error(`Gagal memperbarui pesan: ${delError.message}`);
+  const rows = items.map((item, index) => ({
+    id: item.id,
+    slug: item.slug,
+    title: item.title,
+    category: item.category || "Berita",
+    date: item.date || null,
+    excerpt: item.excerpt ?? "",
+    content: item.content ?? "",
+    cover: item.cover ?? "",
+    gallery: item.gallery ?? [],
+    author: item.author ?? "",
+    featured: Boolean(item.featured),
+    sort: index,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length > 0) {
+    const { error } = await supabase.from("news").upsert(rows, { onConflict: "id" });
+    if (error) throw new Error(`Gagal menyimpan berita: ${error.message}`);
+  }
+  const ids = rows.map((row) => row.id);
+  const del = supabase.from("news").delete();
+  const { error: delError } = ids.length
+    ? await del.not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`)
+    : await del.neq("id", "");
+  if (delError) throw new Error(`Gagal menghapus berita: ${delError.message}`);
+}
+
+export async function saveDestinations(list: Destination[]): Promise<void> {
+  if (!supabaseConfigured) {
+    writeJson("destinations", list);
     return;
   }
-  const { error } = await supabase
-    .from("site_content")
-    .upsert({ key: section, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
-  if (error) throw new Error(`Gagal menyimpan ${section}: ${error.message}`);
+  const supabase = await createSupabaseServer();
+  const rows = list.map((dest, index) => ({
+    id: dest.id,
+    name: dest.name,
+    category: dest.category || "budaya",
+    lat: Number(dest.lat) || 0,
+    lng: Number(dest.lng) || 0,
+    summary: dest.summary ?? "",
+    description: dest.description ?? "",
+    duration: dest.duration ?? "",
+    best_time: dest.bestTime ?? "",
+    access: dest.access ?? "",
+    facilities: dest.facilities ?? [],
+    tips: dest.tips ?? [],
+    images: dest.images ?? [],
+    sub_points: dest.subPoints ?? [],
+    sort: index,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length > 0) {
+    const { error } = await supabase.from("destinations").upsert(rows, { onConflict: "id" });
+    if (error) throw new Error(`Gagal menyimpan destinasi: ${error.message}`);
+  }
+  const ids = rows.map((row) => row.id);
+  const del = supabase.from("destinations").delete();
+  const { error: delError } = ids.length
+    ? await del.not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`)
+    : await del.neq("id", "");
+  if (delError) throw new Error(`Gagal menghapus destinasi: ${delError.message}`);
+}
+
+export async function saveMessages(list: Message[]): Promise<void> {
+  if (!supabaseConfigured) {
+    writeJson("messages", list);
+    return;
+  }
+  const supabase = await createSupabaseServer();
+  const keep = list.filter((m) => /^[0-9a-f-]{36}$/i.test(m.id)).map((m) => m.id);
+  const del = supabase.from("messages").delete();
+  const { error } = keep.length
+    ? await del.not("id", "in", `(${keep.join(",")})`)
+    : await del.neq("id", "00000000-0000-0000-0000-000000000000");
+  if (error) throw new Error(`Gagal memperbarui pesan: ${error.message}`);
 }
 
 export async function addMessage(input: { id: string; name: string; contact: string; body: string; createdAt: string }): Promise<Message> {
   if (!supabaseConfigured) {
     const db = readJson();
     const message: Message = { id: input.id, name: input.name, contact: input.contact, body: input.body, createdAt: input.createdAt };
-    db.messages = [message, ...db.messages];
-    writeJsonSection("messages", db.messages);
+    writeJson("messages", [message, ...db.messages]);
     return message;
   }
   const supabase = await createSupabaseServer();
@@ -85,8 +211,5 @@ export async function addMessage(input: { id: string; name: string; contact: str
     .select("id, name, contact, body, created_at")
     .single();
   if (error) throw new Error(`Gagal menyimpan pesan: ${error.message}`);
-  return mapMessage(data);
+  return mapMessage(data as MessageRow);
 }
-
-export const CONTENT_SECTIONS = ["hero", "about", "organization", "tourism", "information", "news", "contact"] as const;
-export const ALL_SECTIONS = [...CONTENT_SECTIONS, "messages"] as const;

@@ -56,16 +56,14 @@ Login di `/admin` memakai Supabase Auth:
 Hanya email yang ada di tabel `admin_whitelist` yang boleh masuk dan menyimpan perubahan.
 Tabel itu otomatis terisi dari pengguna Auth yang sudah ada saat migrasi pertama.
 
+Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada di kode situs
+(`data/db.json` dan `app/(site)/**`), bukan di panel.
+
 | Menu | Mengatur |
 | --- | --- |
-| Dashboard | Ringkasan jumlah isi dan petunjuk alur kerja |
-| Beranda | Label lokasi, judul hero, deskripsi, teks dan tujuan tombol (halaman) |
-| Tentang | Paragraf, angka kunci, praktik adat, galeri |
-| Organisasi | Kartu, deskripsi, tugas, dan foto tiap lembaga |
-| Pariwisata | Master plan, kategori, destinasi, koordinat, dokumentasi, titik detail |
-| Informasi | Penghargaan, data kunjungan, FAQ, informasi tambahan |
+| Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
 | Berita | Editor berformat dengan tab Pratinjau, unggah sampul dan galeri, berita unggulan |
-| Kontak | Alamat, waktu, kanal resmi |
+| Destinasi | Titik peta: nama, kategori, koordinat, dokumentasi, fasilitas, tips, titik detail |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
 Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
@@ -84,21 +82,26 @@ disimpan sebagai Markdown lalu dirender aman menjadi elemen React oleh `lib/mark
 
 Proyek Supabase berisi:
 
-- `site_content` (key, value jsonb, updated_at): satu baris per bagian situs.
+- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, dokumentasi, fasilitas, tips, titik detail, urutan).
+- `news`: berita (id, slug, judul, kategori, tanggal, ringkasan, isi Markdown, sampul, galeri, penulis, unggulan, urutan).
 - `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
 - `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
 - `is_admin()`: fungsi keputusan RLS berdasarkan email di JWT.
 - Bucket storage `media` (publik untuk baca, unggah oleh admin): menyimpan gambar unggahan.
 
-RLS: `site_content` dapat dibaca publik dan ditulis hanya `is_admin()`; `messages` boleh
-ditambahkan publik dan dibaca atau dihapus hanya `is_admin()`; `admin_whitelist` hanya terbaca
-admin; bucket `media` publik untuk baca dan unggah hanya admin.
+Isi statis (hero, tentang, organisasi, informasi, kontak, master plan peta, kategori) berada di
+`data/db.json` dan dibundel oleh `lib/db.ts`.
+
+RLS: `destinations` dan `news` dapat dibaca publik dan ditulis hanya `is_admin()`; `messages`
+boleh ditambahkan publik dan dibaca atau dihapus hanya `is_admin()`; `admin_whitelist` hanya
+terbaca admin; bucket `media` publik untuk baca dan unggah hanya admin.
 
 Berkas SQL:
 
 ```
-supabase/migrations/0001_init.sql   skema, is_admin(), kebijakan RLS, grants, bucket media
-supabase/seed.sql                   isi awal situs dari data/db.json
+supabase/migrations/0001_init.sql          is_admin(), RLS, grants, bucket media, admin_whitelist
+supabase/migrations/0002_content_tables.sql tabel destinations dan news, hapus site_content
+supabase/seed.sql                          isi awal destinasi dan berita dari data/db.json
 ```
 
 Jalankan lewat SQL Editor Supabase (atau Supabase CLI):
