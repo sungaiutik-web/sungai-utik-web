@@ -4208,3 +4208,31 @@ main + .site-footer {
     grid-column: auto;
   }
 }
+
+
+.prose a {
+  color: var(--red-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--paper);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+}
+
+.rte-top {
+  justify-content: space-between;
+}
+
+.rte-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}

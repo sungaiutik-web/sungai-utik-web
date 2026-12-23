@@ -204,3 +204,68 @@ export const PANDUAN_TULIS: Array<{ sintaks: string; arti: string }> = [
   { sintaks: "| a | b |", arti: "Tabel, baris pemisah | --- | wajib" },
   { sintaks: "---", arti: "Garis pemisah" },
 ];
+
+export function escapeHtml(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function inlineToHtml(teks: string): string {
+  const pola = /(\[[^\]]+\]\([^)]+\))|(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*)/g;
+  let out = "";
+  let akhir = 0;
+  let cocok: RegExpExecArray | null;
+  while ((cocok = pola.exec(teks)) !== null) {
+    if (cocok.index > akhir) out += escapeHtml(teks.slice(akhir, cocok.index));
+    const bagian = cocok[0];
+    if (bagian.startsWith("[")) {
+      const m = bagian.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (m) {
+        const luar = /^https?:\/\//i.test(m[2]);
+        out += `<a class="prose-link" href="${escapeHtml(m[2])}"${luar ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(m[1])}</a>`;
+      }
+    } else if (bagian.startsWith("`")) {
+      out += `<code class="prose-code">${escapeHtml(bagian.slice(1, -1))}</code>`;
+    } else if (bagian.startsWith("**")) {
+      out += `<strong>${escapeHtml(bagian.slice(2, -2))}</strong>`;
+    } else if (bagian.startsWith("*")) {
+      out += `<em>${escapeHtml(bagian.slice(1, -1))}</em>`;
+    }
+    akhir = cocok.index + bagian.length;
+  }
+  if (akhir < teks.length) out += escapeHtml(teks.slice(akhir));
+  return out;
+}
+
+export function markdownToHtml(markdown: string | null | undefined): string {
+  const blocks = parseIsi(markdown);
+  return blocks
+    .map((blok) => {
+      if (blok.jenis === "paragraf") {
+        return `<p${blok.pembuka ? ' class="prose-lead"' : ""}>${inlineToHtml(blok.teks)}</p>`;
+      }
+      if (blok.jenis === "subjudul") {
+        const tag = blok.tingkat === 2 ? "h2" : "h3";
+        return `<${tag}>${inlineToHtml(blok.teks)}</${tag}>`;
+      }
+      if (blok.jenis === "daftar") {
+        const tag = blok.bernomor ? "ol" : "ul";
+        return `<${tag}>${blok.butir.map((b) => `<li>${inlineToHtml(b)}</li>`).join("")}</${tag}>`;
+      }
+      if (blok.jenis === "kutipan") {
+        return `<blockquote>${inlineToHtml(blok.teks)}</blockquote>`;
+      }
+      if (blok.jenis === "garis") {
+        return "<hr />";
+      }
+      if (blok.jenis === "gambar") {
+        if (!blok.url) return "";
+        const caption = blok.alt ? `<figcaption>${escapeHtml(blok.alt)}</figcaption>` : "";
+        return `<figure class="prose-figure"><span class="media-frame"><img src="${escapeHtml(blok.url)}" alt="${escapeHtml(blok.alt)}" loading="lazy" /></span>${caption}</figure>`;
+      }
+      const head = blok.kepala.map((cell) => `<th>${inlineToHtml(cell)}</th>`).join("");
+      const rows = blok.baris.map((row) => `<tr>${row.map((cell) => `<td>${inlineToHtml(cell)}</td>`).join("")}</tr>`).join("");
+      return `<div class="prose-table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    })
+    .filter(Boolean)
+    .join("\n");
+}

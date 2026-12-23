@@ -715,7 +715,7 @@
   color: var(--muted);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px){
   .admin {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -758,7 +758,7 @@
   }
 
   .admin-side-foot a,
-  .admin-side-foot button {
+.admin-side-foot button {
     width: auto;
     padding: 6px 8px;
   }
@@ -807,36 +807,6 @@
   padding: 7px 10px;
   border-bottom: 1px solid var(--line);
   background: var(--paper);
-}
-
-.rte-tabs {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--r-sm);
-  background: var(--paper-2);
-}
-
-.rte-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.rte-tabs button.is-on {
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .rte-count {
@@ -940,35 +910,6 @@
   color: var(--muted);
 }
 
-.rte-area {
-  display: block;
-  width: 100%;
-  min-height: 300px;
-  padding: 14px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1.7;
-  resize: vertical;
-  outline: none;
-}
-
-.rte-preview {
-  max-height: 460px;
-  overflow-y: auto;
-  padding: 18px 20px;
-  background: var(--white);
-}
-
-.rte-empty {
-  padding: 26px 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .rte-guide {
   border-top: 1px solid var(--line);
 }
@@ -1069,8 +1010,83 @@
   white-space: nowrap;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px){
   .rte-guide-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* Editor WYSIWYG: area tulis sama dengan tampilan artikel */
+.rte-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rte-editor {
+  position: relative;
+  min-height: 340px;
+  max-height: 640px;
+  overflow-y: auto;
+  padding: 18px 20px;
+  background: var(--white);
+  outline: none;
+  cursor: text;
+  font-size: 15px;
+}
+
+.rte-editor:focus {
+  box-shadow: inset 0 0 0 2px rgba(207, 10, 22, 0.16);
+}
+
+.rte-editor.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.rte-editor.prose {
+  gap: 14px;
+}
+
+.rte-editor.prose p {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.rte-editor.prose > .prose-lead {
+  font-size: 1.2rem;
+}
+
+.rte-editor.prose h2 {
+  font-size: 1.45rem;
+}
+
+.rte-editor.prose h3 {
+  font-size: 1.15rem;
+}
+
+.rte-editor.prose table {
+  min-width: 420px;
+}
+
+.rte-editor.prose th,
+.rte-editor.prose td {
+  min-width: 48px;
+}
+
+.rte-editor.prose img {
+  max-width: 100%;
+}
+
+.rte-editor.prose blockquote {
+  font-size: 1rem;
+}
+
+.rte-editor.prose ul li::marker {
+  color: var(--red);
 }

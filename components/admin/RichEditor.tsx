@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   Bold,
   ChevronDown,
   Code,
-  Eye,
+  Eraser,
   Heading1,
   Heading2,
   Heading3,
@@ -15,144 +15,221 @@ import {
   List,
   ListOrdered,
   Minus,
-  PenLine,
   Quote,
+  Strikethrough,
   Table2,
+  Underline,
   Upload,
 } from "lucide-react";
-import ArticleContent from "@/components/ArticleContent";
-import { PANDUAN_TULIS } from "@/lib/markdown";
 
-export default function RichEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const ref = useRef<HTMLTextAreaElement | null>(null);
-  const [mode, setMode] = useState<"tulis" | "pratinjau">("tulis");
-  const [tableOpen, setTableOpen] = useState(false);
-  const [imageOpen, setImageOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
+function escapeHtml(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const GUIDE: Array<{ key: string; arti: string }> = [
+  { key: "Paragraf", arti: "Teks biasa. Tekan lagi untuk mengembalikan ke paragraf." },
+  { key: "Sub-judul / Sub-sub", arti: "Judul bagian dan judul tingkat tiga." },
+  { key: "Tebal / Miring / Garis bawah / Coret", arti: "Menebalkan, memiringkan, atau memberi garis pada teks." },
+  { key: "Kode", arti: "Teks kode sebaris. Tekan lagi untuk melepas." },
+  { key: "Tautan", arti: "Membuat tautan dari teks yang disorot." },
+  { key: "Daftar / Nomor", arti: "Daftar berbutir dan daftar bernomor." },
+  { key: "Kutipan", arti: "Kutipan dengan garis merah di kiri." },
+  { key: "Tabel", arti: "Menyisipkan tabel kosong; isi langsung di dalam sel." },
+  { key: "Gambar", arti: "Menyisipkan gambar dari tautan atau berkas yang diunggah." },
+  { key: "Garis", arti: "Garis pemisah antar bagian." },
+  { key: "Hapus format", arti: "Mengembalikan teks terpilih ke paragraf biasa." },
+];
+
+export default function RichEditor({ value, onChange }: { value: string; onChange: (html: string) => void }) {
+  const editorRef = useRef<HTMLDivElement | null>(null);
+  const rangeRef = useRef<Range | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const lastHtmlRef = useRef<string>(value);
+  const [words, setWords] = useState(0);
+  const [dialog, setDialog] = useState<null | "table" | "image" | "link">(null);
   const [cols, setCols] = useState(3);
   const [rows, setRows] = useState(3);
   const [imageUrl, setImageUrl] = useState("");
   const [imageCaption, setImageCaption] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
-  const fileRef = useRef<HTMLInputElement | null>(null);
-  const posisiRef = useRef<{ awal: number; akhir: number } | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  const countWords = (el: HTMLDivElement | null) => {
+    const text = (el?.innerText ?? "").replace(/\u00a0/g, " ").trim();
+    setWords(text ? text.split(/\s+/).length : 0);
+  };
 
   useEffect(() => {
-    if (mode !== "tulis") {
-      posisiRef.current = null;
-      return;
+    const el = editorRef.current;
+    if (!el) return;
+    try {
+      document.execCommand("defaultParagraphSeparator", false, "p");
+    } catch {
+      // older browsers ignore this command
     }
-    const el = ref.current;
-    const posisi = posisiRef.current;
-    if (!el || !posisi) return;
-    posisiRef.current = null;
+    el.innerHTML = value || "";
+    lastHtmlRef.current = value;
+    countWords(el);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    if (value !== lastHtmlRef.current) {
+      el.innerHTML = value || "";
+      lastHtmlRef.current = value;
+      countWords(el);
+    }
+  }, [value]);
+
+  const emit = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    const html = el.innerHTML;
+    lastHtmlRef.current = html;
+    onChange(html);
+    countWords(el);
+  };
+
+  const rememberRange = () => {
+    const el = editorRef.current;
+    const sel = window.getSelection();
+    if (!el || !sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (el.contains(range.commonAncestorContainer)) {
+      rangeRef.current = range.cloneRange();
+    }
+  };
+
+  const focusEditor = () => {
+    const el = editorRef.current;
+    if (!el) return;
     el.focus();
-    el.setSelectionRange(posisi.awal, posisi.akhir);
-  }, [value, mode]);
-
-  const jumlahKata = value.trim() ? value.trim().split(/\s+/).length : 0;
-
-  const sisip = (pre: string, post: string, contoh: string, tipe: "inline" | "baris" = "inline") => {
-    const el = ref.current;
-    if (!el) return;
-    const mulai = el.selectionStart ?? 0;
-    const akhir = el.selectionEnd ?? 0;
-    const teks = value;
-
-    if (tipe === "baris") {
-      const awalBaris = teks.lastIndexOf("\n", Math.max(0, mulai - 1)) + 1;
-      let akhirBaris = teks.indexOf("\n", akhir);
-      if (akhirBaris === -1) akhirBaris = teks.length;
-      const asli = teks.slice(awalBaris, akhirBaris);
-      const baris = (asli || contoh).split("\n");
-      const semuaSudah = baris.every((b) => b.startsWith(pre));
-      const hasil = baris.map((b) => (semuaSudah ? b.slice(pre.length) : pre + b)).join("\n");
-      onChange(teks.slice(0, awalBaris) + hasil + teks.slice(akhirBaris));
-      posisiRef.current = { awal: awalBaris, akhir: awalBaris + hasil.length };
-      return;
+    const range = rangeRef.current;
+    if (range) {
+      const sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
     }
-
-    const terpilih = teks.slice(mulai, akhir);
-    const isi = terpilih || contoh;
-    onChange(teks.slice(0, mulai) + pre + isi + post + teks.slice(akhir));
-    posisiRef.current = { awal: mulai + pre.length, akhir: mulai + pre.length + isi.length };
   };
 
-  const sisipTautan = () => {
-    const el = ref.current;
+  const run = (command: string, arg?: string) => {
+    focusEditor();
+    document.execCommand("styleWithCSS", false, "false");
+    document.execCommand(command, false, arg);
+    emit();
+  };
+
+  const block = (tag: "h2" | "h3" | "blockquote" | "p") => {
+    focusEditor();
+    const current = (document.queryCommandValue("formatBlock") || "").toLowerCase();
+    const target = current === tag ? "p" : tag;
+    document.execCommand("formatBlock", false, `<${target}>`);
+    emit();
+  };
+
+  const insertHtml = (html: string) => {
+    const el = editorRef.current;
     if (!el) return;
-    const mulai = el.selectionStart ?? 0;
-    const akhir = el.selectionEnd ?? 0;
-    const terpilih = value.slice(mulai, akhir);
-    const teksTautan = terpilih || "teks tautan";
-    onChange(value.slice(0, mulai) + `[${teksTautan}](https://)` + value.slice(akhir));
-    posisiRef.current = terpilih
-      ? { awal: mulai + teksTautan.length + 3, akhir: mulai + teksTautan.length + 11 }
-      : { awal: mulai + 1, akhir: mulai + 1 + teksTautan.length };
+    focusEditor();
+    if (!rangeRef.current) {
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+    document.execCommand("insertHTML", false, html);
+    rangeRef.current = null;
+    emit();
   };
 
-  const sisipGambar = () => {
+  const inlineCode = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    focusEditor();
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    let node: Node | null = range.commonAncestorContainer;
+    while (node && node !== el) {
+      if (node.nodeType === 1 && (node as Element).tagName === "CODE") {
+        const parent = node.parentNode;
+        if (parent) {
+          while (node.firstChild) parent.insertBefore(node.firstChild, node);
+          parent.removeChild(node);
+        }
+        emit();
+        return;
+      }
+      node = node.parentNode;
+    }
+    const text = escapeHtml(sel.toString() || "kode");
+    document.execCommand("insertHTML", false, `<code class="prose-code">${text}</code>`);
+    emit();
+  };
+
+  const clearFormat = () => {
+    focusEditor();
+    document.execCommand("removeFormat");
+    document.execCommand("formatBlock", false, "<p>");
+    emit();
+  };
+
+  const openDialog = (name: "table" | "image" | "link") => {
+    rememberRange();
+    setUploadError("");
+    setLinkUrl("");
+    setDialog(name);
+  };
+
+  const applyLink = () => {
+    const url = linkUrl.trim();
+    if (!url) return;
+    focusEditor();
+    const sel = window.getSelection();
+    const hasText = Boolean(sel && sel.toString().trim());
+    if (hasText) {
+      document.execCommand("styleWithCSS", false, "false");
+      document.execCommand("createLink", false, url);
+      emit();
+    } else {
+      insertHtml(`<a class="prose-link" href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
+    }
+    setDialog(null);
+    setLinkUrl("");
+  };
+
+  const applyTable = () => {
+    const c = Math.min(8, Math.max(2, cols));
+    const r = Math.min(20, Math.max(1, rows));
+    const head = Array.from({ length: c }, (_, i) => `<th>Kolom ${i + 1}</th>`).join("");
+    const body = Array.from({ length: r }, () => `<tr>${Array.from({ length: c }, () => "<td>Isi</td>").join("")}</tr>`).join("");
+    insertHtml(`<div class="prose-table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><p><br></p>`);
+    setDialog(null);
+  };
+
+  const applyImage = () => {
     const url = imageUrl.trim();
     if (!url) return;
-    const mulai = ref.current?.selectionStart ?? value.length;
-    const perluBarisBaru = mulai > 0 && value[mulai - 1] !== "\n";
-    const sisipan = `${perluBarisBaru ? "\n\n" : ""}![${imageCaption.trim()}](${url})\n\n`;
-    onChange(value.slice(0, mulai) + sisipan + value.slice(mulai));
-    posisiRef.current = { awal: mulai + sisipan.length, akhir: mulai + sisipan.length };
-    setImageOpen(false);
+    const caption = imageCaption.trim();
+    insertHtml(
+      `<figure class="prose-figure"><span class="media-frame"><img src="${escapeHtml(url)}" alt="${escapeHtml(caption)}" loading="lazy" /></span>${
+        caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""
+      }</figure><p><br></p>`
+    );
+    setDialog(null);
     setImageUrl("");
     setImageCaption("");
     setUploadError("");
-  };
-
-  const sisipGaris = () => {
-    const mulai = ref.current?.selectionStart ?? 0;
-    const perluBarisBaru = mulai > 0 && value[mulai - 1] !== "\n";
-    const sisipan = `${perluBarisBaru ? "\n\n" : ""}---\n\n`;
-    onChange(value.slice(0, mulai) + sisipan + value.slice(mulai));
-    posisiRef.current = { awal: mulai + sisipan.length, akhir: mulai + sisipan.length };
-  };
-
-  const sisipTabel = () => {
-    const kolom = Math.min(8, Math.max(2, cols));
-    const baris = Math.min(20, Math.max(1, rows));
-    const kepala = "| " + Array.from({ length: kolom }, (_, i) => `Kolom ${i + 1}`).join(" | ") + " |";
-    const pemisah = "| " + Array.from({ length: kolom }, () => "---").join(" | ") + " |";
-    const isi = Array.from({ length: baris }, () => "| " + Array.from({ length: kolom }, () => "Isi").join(" | ") + " |");
-    const tabel = [kepala, pemisah, ...isi].join("\n");
-    const mulai = ref.current?.selectionStart ?? 0;
-    const perluBarisBaru = mulai > 0 && value[mulai - 1] !== "\n";
-    const sisipan = `${perluBarisBaru ? "\n\n" : ""}${tabel}\n\n`;
-    onChange(value.slice(0, mulai) + sisipan + value.slice(mulai));
-    setTableOpen(false);
-    posisiRef.current = { awal: mulai + sisipan.length, akhir: mulai + sisipan.length };
-  };
-
-  const papanTunjuk = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!(event.ctrlKey || event.metaKey)) return;
-    const k = event.key.toLowerCase();
-    if (k === "b") {
-      event.preventDefault();
-      sisip("**", "**", "teks tebal");
-    } else if (k === "i") {
-      event.preventDefault();
-      sisip("*", "*", "teks miring");
-    } else if (k === "e") {
-      event.preventDefault();
-      sisip("`", "`", "kode");
-    } else if (k === "k") {
-      event.preventDefault();
-      sisipTautan();
-    }
-  };
-
-  const gantiMode = (next: "tulis" | "pratinjau") => {
-    if (next === "pratinjau") {
-      const el = ref.current;
-      if (el) posisiRef.current = { awal: el.selectionStart ?? 0, akhir: el.selectionEnd ?? 0 };
-    }
-    setMode(next);
   };
 
   async function upload(file: File | undefined) {
@@ -174,8 +251,34 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
     }
   }
 
+  const onPaste = (event: ReactClipboardEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const text = event.clipboardData.getData("text/plain");
+    if (!text.trim()) return;
+    const html = text
+      .split(/\n{2,}/)
+      .map((part) => `<p>${escapeHtml(part).replace(/\n/g, "<br />")}</p>`)
+      .join("");
+    document.execCommand("insertHTML", false, html);
+    emit();
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      openDialog("link");
+    }
+  };
+
   const Tool = ({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) => (
-    <button type="button" onClick={onClick} title={label} aria-label={label} className="rte-tool">
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      className="rte-tool"
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+    >
       {icon}
       <span>{label}</span>
     </button>
@@ -184,39 +287,33 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
   return (
     <div className="rte">
       <div className="rte-top">
-        <div className="rte-tabs" role="tablist" aria-label="Mode editor">
-          <button type="button" role="tab" aria-selected={mode === "tulis"} className={mode === "tulis" ? "is-on" : undefined} onClick={() => gantiMode("tulis")}>
-            <PenLine size={12} /> Tulis
-          </button>
-          <button type="button" role="tab" aria-selected={mode === "pratinjau"} className={mode === "pratinjau" ? "is-on" : undefined} onClick={() => gantiMode("pratinjau")}>
-            <Eye size={12} /> Pratinjau
-          </button>
-        </div>
-        <span className="rte-count">{jumlahKata > 0 ? `${jumlahKata.toLocaleString("id-ID")} kata` : "belum ada isi"}</span>
+        <span className="rte-hint">Tulis langsung. Hasilnya tampil seperti di halaman artikel.</span>
+        <span className="rte-count">{words > 0 ? `${words.toLocaleString("id-ID")} kata` : "belum ada isi"}</span>
       </div>
 
-      {mode === "tulis" ? (
-        <div className="rte-bar">
-          <Tool icon={<Heading1 size={13} />} label="Paragraf" onClick={() => sisip("# ", "", "Paragraf pembuka")} />
-          <Tool icon={<Heading2 size={13} />} label="Sub-judul" onClick={() => sisip("## ", "", "Sub-judul", "baris")} />
-          <Tool icon={<Heading3 size={13} />} label="Sub-sub" onClick={() => sisip("### ", "", "Sub-sub", "baris")} />
-          <span className="rte-sep" />
-          <Tool icon={<Bold size={13} />} label="Tebal" onClick={() => sisip("**", "**", "teks tebal")} />
-          <Tool icon={<Italic size={13} />} label="Miring" onClick={() => sisip("*", "*", "teks miring")} />
-          <Tool icon={<Code size={13} />} label="Kode" onClick={() => sisip("`", "`", "kode")} />
-          <Tool icon={<Link2 size={13} />} label="Tautan" onClick={sisipTautan} />
-          <span className="rte-sep" />
-          <Tool icon={<List size={13} />} label="Daftar" onClick={() => sisip("- ", "", "Butir daftar", "baris")} />
-          <Tool icon={<ListOrdered size={13} />} label="Nomor" onClick={() => sisip("1. ", "", "Butir bernomor", "baris")} />
-          <Tool icon={<Quote size={13} />} label="Kutipan" onClick={() => sisip("> ", "", "Kutipan penting", "baris")} />
-          <span className="rte-sep" />
-          <Tool icon={<Table2 size={13} />} label="Tabel" onClick={() => setTableOpen((v) => !v)} />
-          <Tool icon={<ImagePlus size={13} />} label="Gambar" onClick={() => setImageOpen((v) => !v)} />
-          <Tool icon={<Minus size={13} />} label="Garis" onClick={sisipGaris} />
-        </div>
-      ) : null}
+      <div className="rte-bar">
+        <Tool icon={<Heading1 size={13} />} label="Paragraf" onClick={() => block("p")} />
+        <Tool icon={<Heading2 size={13} />} label="Sub-judul" onClick={() => block("h2")} />
+        <Tool icon={<Heading3 size={13} />} label="Sub-sub" onClick={() => block("h3")} />
+        <span className="rte-sep" />
+        <Tool icon={<Bold size={13} />} label="Tebal" onClick={() => run("bold")} />
+        <Tool icon={<Italic size={13} />} label="Miring" onClick={() => run("italic")} />
+        <Tool icon={<Underline size={13} />} label="Garis bawah" onClick={() => run("underline")} />
+        <Tool icon={<Strikethrough size={13} />} label="Coret" onClick={() => run("strikeThrough")} />
+        <Tool icon={<Code size={13} />} label="Kode" onClick={inlineCode} />
+        <Tool icon={<Link2 size={13} />} label="Tautan" onClick={() => openDialog("link")} />
+        <span className="rte-sep" />
+        <Tool icon={<List size={13} />} label="Daftar" onClick={() => run("insertUnorderedList")} />
+        <Tool icon={<ListOrdered size={13} />} label="Nomor" onClick={() => run("insertOrderedList")} />
+        <Tool icon={<Quote size={13} />} label="Kutipan" onClick={() => block("blockquote")} />
+        <span className="rte-sep" />
+        <Tool icon={<Table2 size={13} />} label="Tabel" onClick={() => openDialog("table")} />
+        <Tool icon={<ImagePlus size={13} />} label="Gambar" onClick={() => openDialog("image")} />
+        <Tool icon={<Minus size={13} />} label="Garis" onClick={() => insertHtml("<hr /><p><br></p>")} />
+        <Tool icon={<Eraser size={13} />} label="Hapus format" onClick={clearFormat} />
+      </div>
 
-      {mode === "tulis" && tableOpen ? (
+      {dialog === "table" ? (
         <div className="rte-dialog">
           <strong>Sisipkan tabel</strong>
           <label>
@@ -227,33 +324,79 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
             Baris isi
             <input type="number" min={1} max={20} value={rows} onChange={(e) => setRows(Number(e.target.value))} />
           </label>
-          <button type="button" className="icon-btn" onClick={sisipTabel}>
+          <button type="button" className="icon-btn" onClick={applyTable}>
             Sisipkan
           </button>
-          <button type="button" className="icon-btn" onClick={() => setTableOpen(false)}>
+          <button type="button" className="icon-btn" onClick={() => setDialog(null)}>
             Batal
           </button>
-          <span className="rte-note">Kerangka tabel disisipkan siap diisi. Ganti tulisan Kolom 1 dan Isi dengan isi sebenarnya.</span>
+          <span className="rte-note">Kerangka tabel disisipkan siap diisi. Klik sel lalu ganti tulisan Kolom 1 dan Isi.</span>
         </div>
       ) : null}
 
-      {mode === "tulis" && imageOpen ? (
+      {dialog === "link" ? (
+        <div className="rte-dialog rte-dialog--image">
+          <strong>Tambahkan tautan</strong>
+          <input
+            type="url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="Contoh: https://sungaiutik.com/kontak"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyLink();
+              }
+            }}
+            autoFocus
+            aria-label="Alamat tautan"
+          />
+          <button type="button" className="icon-btn" onClick={applyLink} disabled={!linkUrl.trim()}>
+            Sisipkan
+          </button>
+          <button type="button" className="icon-btn" onClick={() => setDialog(null)}>
+            Batal
+          </button>
+          <span className="rte-note">Sorot teks lebih dulu agar teks itu menjadi tautan. Tanpa sorotan, alamat tampil sebagai tautan.</span>
+        </div>
+      ) : null}
+
+      {dialog === "image" ? (
         <div className="rte-dialog rte-dialog--image">
           <strong>Sisipkan gambar</strong>
-          <input type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="Tautan gambar, atau unggah berkas" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), sisipGambar())} />
-          <input type="text" value={imageCaption} onChange={(e) => setImageCaption(e.target.value)} placeholder="Keterangan (opsional)" />
+          <input
+            type="url"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="Tautan gambar, atau unggah berkas"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyImage();
+              }
+            }}
+            autoFocus
+            aria-label="Alamat gambar"
+          />
+          <input
+            type="text"
+            value={imageCaption}
+            onChange={(e) => setImageCaption(e.target.value)}
+            placeholder="Keterangan (opsional)"
+            aria-label="Keterangan gambar"
+          />
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden onChange={(e) => upload(e.target.files?.[0])} />
           <button type="button" className="icon-btn" onClick={() => fileRef.current?.click()} disabled={uploading}>
             <Upload size={12} /> {uploading ? "Mengunggah..." : "Unggah"}
           </button>
-          <button type="button" className="icon-btn" onClick={sisipGambar} disabled={!imageUrl.trim()}>
+          <button type="button" className="icon-btn" onClick={applyImage} disabled={!imageUrl.trim()}>
             Sisipkan
           </button>
           <button
             type="button"
             className="icon-btn"
             onClick={() => {
-              setImageOpen(false);
+              setDialog(null);
               setImageUrl("");
               setImageCaption("");
               setUploadError("");
@@ -266,38 +409,39 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
         </div>
       ) : null}
 
-      {mode === "tulis" ? (
-        <textarea
-          ref={ref}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={papanTunjuk}
-          rows={14}
-          className="rte-area"
-          placeholder={"Tulis isi berita di sini, lalu gunakan tombol di atas untuk mengatur bentuk tulisan.\n\nTidak perlu menulis penanda apa pun secara manual."}
-        />
-      ) : (
-        <div className="rte-preview">
-          {value.trim() ? <ArticleContent markdown={value} /> : <p className="rte-empty">Belum ada isi untuk dipratinjau.</p>}
-        </div>
-      )}
+      <div
+        ref={editorRef}
+        className={`rte-editor prose${words === 0 ? " is-empty" : ""}`}
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Isi berita"
+        data-placeholder="Tulis isi berita di sini..."
+        onInput={emit}
+        onKeyUp={rememberRange}
+        onMouseUp={rememberRange}
+        onBlur={rememberRange}
+        onKeyDown={onKeyDown}
+        onPaste={onPaste}
+      />
 
       <div className="rte-guide">
         <button type="button" onClick={() => setGuideOpen((v) => !v)} aria-expanded={guideOpen}>
           <ChevronDown size={12} className={guideOpen ? "is-open" : undefined} />
-          Panduan penulisan dan pintasan papan tunjuk
+          Panduan toolbar dan pintasan papan tunjuk
         </button>
         {guideOpen ? (
           <div className="rte-guide-body">
             <p>
-              Semua tombol bekerja pada teks yang sedang disorot. Bila tidak ada yang disorot, penanda disisipkan bersama contoh isi yang
-              sudah tersorot, tinggal diketik penggantinya. Menekan tombol yang sama dua kali akan melepas penandanya.
+              Semua tombol bekerja pada teks yang sedang disorot. Kalau tidak ada yang disorot, alat menyisipkan contoh yang sudah tersorot
+              sehingga tinggal diketik penggantinya. Menekan tombol yang sama dua kali akan melepas formatnya.
             </p>
             <div className="rte-keys">
               {[
                 ["Ctrl+B", "Tebal"],
                 ["Ctrl+I", "Miring"],
-                ["Ctrl+E", "Kode"],
+                ["Ctrl+U", "Garis bawah"],
                 ["Ctrl+K", "Tautan"],
               ].map(([key, arti]) => (
                 <span key={key}>
@@ -306,9 +450,9 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
               ))}
             </div>
             <div className="rte-guide-grid">
-              {PANDUAN_TULIS.map((item) => (
-                <div key={item.sintaks}>
-                  <code>{item.sintaks}</code>
+              {GUIDE.map((item) => (
+                <div key={item.key}>
+                  <code>{item.key}</code>
                   <span>{item.arti}</span>
                 </div>
               ))}

@@ -155,7 +155,7 @@ export default async function BeritaDetailPage({ params }: Props) {
               ) : null}
 
               {item.content?.trim() ? (
-                <ArticleContent markdown={item.content} />
+                <ArticleContent content={item.content} />
               ) : (
                 (item.body ?? []).map((paragraph, i) => <p key={i}>{paragraph}</p>)
               )}

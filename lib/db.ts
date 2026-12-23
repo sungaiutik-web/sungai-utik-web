@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import seedData from "@/data/db.json";
+import { cleanHtml } from "./sanitize";
 import { createSupabaseServer, supabaseConfigured } from "./supabase/server";
 import type { Database, Destination, Message, NewsItem } from "./types";
 
@@ -125,7 +126,7 @@ export async function saveNews(items: NewsItem[]): Promise<void> {
     category: item.category || "Berita",
     date: item.date || null,
     excerpt: item.excerpt ?? "",
-    content: item.content ?? "",
+    content: cleanHtml(item.content ?? ""),
     cover: item.cover ?? "",
     gallery: item.gallery ?? [],
     author: item.author ?? "",

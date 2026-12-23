@@ -62,7 +62,7 @@ Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada
 | Menu | Mengatur |
 | --- | --- |
 | Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
-| Berita | Editor berformat dengan tab Pratinjau, unggah sampul dan galeri, berita unggulan |
+| Berita | Editor langsung tampil terformat seperti halaman artikel, unggah sampul dan galeri, berita unggulan |
 | Destinasi | Titik peta: nama, kategori, koordinat, dokumentasi, fasilitas, tips, titik detail |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
@@ -71,12 +71,18 @@ bantuan.
 
 ### Editor berita
 
-Editor berita bekerja seperti pengolah kata ringan. Bilah tombol menyediakan paragraf pembuka,
-sub-judul, sub-sub, tebal, miring, kode, tautan, daftar berbutir, daftar bernomor, kutipan, tabel,
-gambar, dan garis. Tab Pratinjau memakai perender yang sama dengan halaman artikel. Pintasan:
-Ctrl+B, Ctrl+I, Ctrl+E, Ctrl+K. Gambar bisa diunggah langsung ke Supabase Storage. Isi artikel
-disimpan sebagai Markdown lalu dirender aman menjadi elemen React oleh `lib/markdown.tsx` dan
-`components/ArticleContent.tsx`.
+Editor berita bekerja seperti pengolah kata. Area tulis menampilkan isi persis seperti di halaman
+artikel (paragraf pembuka, sub-judul, tabel, daftar, kutipan, gambar), jadi penulis melihat
+hasilnya langsung tanpa mode pratinjau terpisah. Bilah tombol: paragraf, sub-judul, sub-sub,
+tebal, miring, garis bawah, coret, kode, tautan, daftar, daftar bernomor, kutipan, tabel (pilih
+kolom dan baris), gambar (unggah ke Supabase Storage atau tempel tautan), garis, dan hapus format.
+Pintasan papan tunjuk: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K. Tempel dari clipboard masuk sebagai teks
+polos agar tidak membawa format asing.
+
+Isi artikel disimpan sebagai HTML di kolom `content` tabel `news` dan dibersihkan dengan
+`sanitize-html` (daftar tag, kelas, dan atribut yang diizinkan) sebelum disimpan dan saat dirender
+oleh `components/ArticleContent.tsx`. Konten lama berformat Markdown dikonversi lewat
+`scripts/migrate-news-html.ts`; `lib/markdown.tsx` tetap dipakai sebagai cadangan konversi.
 
 ## Supabase
 

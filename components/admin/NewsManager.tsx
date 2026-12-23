@@ -177,7 +177,7 @@ export default function NewsManager({ news }: { news: NewsContent }) {
         <ol>
           <li>Tekan Tulis berita baru, lalu isi judul dan pilih kategori.</li>
           <li>Isi ringkasan satu sampai dua kalimat. Ringkasan tampil di kartu berita.</li>
-          <li>Tulis isi berita di editor: pakai tombol di atas untuk sub-judul, tebal, miring, daftar, kutipan, tabel, gambar, dan garis. Tab Pratinjau menampilkan hasil persis seperti halaman artikel.</li>
+          <li>Tulis isi berita langsung di kotak editor; tampilannya sama seperti di halaman artikel. Pakai tombol toolbar untuk sub-judul, tebal, miring, daftar, kutipan, tabel, gambar, dan garis.</li>
           <li>Unggah sampul mendatar. Tambahkan foto galeri bila ada.</li>
           <li>Centang Berita unggulan untuk menampilkannya lebih besar di urutan pertama, lalu simpan.</li>
         </ol>
@@ -311,7 +311,7 @@ export default function NewsManager({ news }: { news: NewsContent }) {
             <div className="ed-field">
               <span className="ed-label">Isi berita</span>
               <RichEditor value={draft.content} onChange={(content) => setDraft({ ...draft, content })} />
-              <span className="ed-help">Gunakan tombol di toolbar untuk mengatur tulisan seperti di pengolah kata. Tabel, daftar, kutipan, gambar, dan sub-judul tersedia.</span>
+              <span className="ed-help">Tulis langsung seperti di pengolah kata; hasilnya tampil persis seperti halaman artikel. Tabel, daftar, kutipan, gambar, dan sub-judul tersedia lewat toolbar.</span>
             </div>
 
             <div className="ed-field">
