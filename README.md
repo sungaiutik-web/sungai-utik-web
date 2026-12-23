@@ -1,0 +1,146 @@
+# Situs Dusun Sungai Utik
+
+Situs multi-halaman Dusun Sungai Utik (Dayak Iban, Kapuas Hulu). Beranda memuat hero dinding foto
+berjalan dan ringkasan halaman utama. Konten dan pesan disimpan di Supabase; gambar disimpan di
+Supabase Storage. Panel admin ada di `/admin`.
+
+## Menjalankan
+
+```bash
+npm install
+cp .env.example .env.local   # isi URL dan anon key Supabase
+npm run build
+npm run start
+```
+
+Buka http://localhost:3000. Pengembangan: `npm run dev`.
+
+Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs memakai berkas lokal
+`data/db.json` dan login memakai `ADMIN_PASSWORD` (mode cadangan untuk pengembangan offline).
+
+## Rute
+
+| Rute | Isi |
+| --- | --- |
+| `/` | Hero dinding foto, lalu ringkasan Tentang, Pariwisata, Informasi, Kontak |
+| `/tentang` | Cerita dusun, angka kunci, praktik adat, galeri |
+| `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
+| `/pariwisata` | Peta Leaflet interaktif, filter kategori, detail destinasi, peta master plan |
+| `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
+| `/berita` | Daftar berita dengan filter kategori |
+| `/berita/[slug]` | Artikel berita: sampul, isi berformat, galeri, berita lain |
+| `/kontak` | Alamat, waktu kunjungan, kanal resmi, formulir pesan |
+| `/admin` | Panel admin |
+
+Navigasi memakai tautan halaman dengan penanda halaman aktif. Perpindahan halaman selalu mulai
+dari atas (komponen `ScrollTop`).
+
+## Hero
+
+Enam kolom foto WebP yang bergeser vertikal bergantian arah, scrim gelap tebal di kiri yang makin
+cerah ke kanan, copy di kiri atas, penanda gulir kecil. Hero hanya latar dan tidak merespon kursor.
+Foto diambil dari `/hero/hero-1.webp` sampai `hero-4.webp` ditambah galeri, dokumentasi destinasi,
+dan sampul berita. Pada layar kecil kolom berkurang; pada `prefers-reduced-motion` dinding diam.
+
+## Admin
+
+Login di `/admin` memakai Supabase Auth:
+
+- **Masuk dengan Google** lewat Supabase OAuth. Aktifkan di dashboard Supabase: Authentication,
+  Providers, Google, lalu isi Client ID dan Client Secret dari Google Cloud Console. Authorized
+  redirect URI Google: `https://<ref>.supabase.co/auth/v1/callback`. URL redirect situs
+  `http://localhost:3000/auth/callback` sudah diizinkan di pengaturan Auth.
+- **Email dan kata sandi** untuk akun pengurus yang sudah terdaftar di Supabase Auth.
+
+Hanya email yang ada di tabel `admin_whitelist` yang boleh masuk dan menyimpan perubahan.
+Tabel itu otomatis terisi dari pengguna Auth yang sudah ada saat migrasi pertama.
+
+| Menu | Mengatur |
+| --- | --- |
+| Dashboard | Ringkasan jumlah isi dan petunjuk alur kerja |
+| Beranda | Label lokasi, judul hero, deskripsi, teks dan tujuan tombol (halaman) |
+| Tentang | Paragraf, angka kunci, praktik adat, galeri |
+| Organisasi | Kartu, deskripsi, tugas, dan foto tiap lembaga |
+| Pariwisata | Master plan, kategori, destinasi, koordinat, dokumentasi, titik detail |
+| Informasi | Penghargaan, data kunjungan, FAQ, informasi tambahan |
+| Berita | Editor berformat dengan tab Pratinjau, unggah sampul dan galeri, berita unggulan |
+| Kontak | Alamat, waktu, kanal resmi |
+| Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
+
+Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
+bantuan.
+
+### Editor berita
+
+Editor berita bekerja seperti pengolah kata ringan. Bilah tombol menyediakan paragraf pembuka,
+sub-judul, sub-sub, tebal, miring, kode, tautan, daftar berbutir, daftar bernomor, kutipan, tabel,
+gambar, dan garis. Tab Pratinjau memakai perender yang sama dengan halaman artikel. Pintasan:
+Ctrl+B, Ctrl+I, Ctrl+E, Ctrl+K. Gambar bisa diunggah langsung ke Supabase Storage. Isi artikel
+disimpan sebagai Markdown lalu dirender aman menjadi elemen React oleh `lib/markdown.tsx` dan
+`components/ArticleContent.tsx`.
+
+## Supabase
+
+Proyek Supabase berisi:
+
+- `site_content` (key, value jsonb, updated_at): satu baris per bagian situs.
+- `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
+- `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
+- `is_admin()`: fungsi keputusan RLS berdasarkan email di JWT.
+- Bucket storage `media` (publik untuk baca, unggah oleh admin): menyimpan gambar unggahan.
+
+RLS: `site_content` dapat dibaca publik dan ditulis hanya `is_admin()`; `messages` boleh
+ditambahkan publik dan dibaca atau dihapus hanya `is_admin()`; `admin_whitelist` hanya terbaca
+admin; bucket `media` publik untuk baca dan unggah hanya admin.
+
+Berkas SQL:
+
+```
+supabase/migrations/0001_init.sql   skema, is_admin(), kebijakan RLS, grants, bucket media
+supabase/seed.sql                   isi awal situs dari data/db.json
+```
+
+Jalankan lewat SQL Editor Supabase (atau Supabase CLI):
+
+```bash
+supabase db push
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
+
+## Gerak dan interaksi
+
+Reveal saat gulir (IntersectionObserver, fallback `<noscript>`, berhenti pada
+`prefers-reduced-motion`), progress bar gulir, header menguat saat bergulir, entrance hero dan
+header halaman, penghitung angka, hover kartu/tombol/chip/tab, transisi panel tab dan detail
+destinasi, gerbang FAQ halus. Footer memuat tautan Powered By Sayba Arc ke sayba.id.
+
+## Teknologi
+
+Next.js 16 App Router, React 19, TypeScript, CSS biasa (token di `app/globals.css`), Supabase
+(@supabase/supabase-js, @supabase/ssr), Leaflet + react-leaflet, sharp, lucide-react, Inter Tight
+dan IBM Plex Mono lewat `next/font`.
+
+```
+app/
+  layout.tsx  globals.css
+  (site)/          layout situs + halaman publik
+  admin/           layout, dashboard, [section], berita, pesan, admin.css
+  api/             content, upload, contact, auth
+  auth/callback/   penukaran kode OAuth Supabase
+components/        SiteHeader, Hero, PageHeader, ArticleContent, News, MapView, Counter, Motion,
+                   ScrollTop, SiteFooter, ...
+components/admin/  AdminShell, LoginScreen, SectionEditor, NewsManager, MessagesManager, RichEditor
+lib/               db, auth, markdown, types, admin-config, sections, format, supabase/*
+data/db.json       fallback lokal dan sumber seed
+supabase/          migrasi dan seed
+```
+
+## Verifikasi terakhir
+
+- `npx tsc --noEmit` dan `npm run build` lulus untuk 9 rute publik + admin + API.
+- Terhubung ke Supabase: login akun whitelist, simpan bagian ke `site_content`, unggah ke bucket
+  `media`, kirim pesan ke `messages`, hapus pesan, logout, dan tolak simpan tanpa sesi (401).
+- Editor berita: 13 tombol toolbar, pratinjau merender paragraf pembuka, sub-judul, tabel, daftar,
+  dan teks tebal; artikel `juara-i-adwi-2024` menampilkan tabel dan kutipan.
+- Perpindahan halaman mendarat di scrollY 0. Footer bertaut ke https://sayba.id.
+- Tidak ada overflow horizontal di 1440, 1024, 768, dan 390px untuk semua rute; konsol bersih.

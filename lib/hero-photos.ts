@@ -1,0 +1,1 @@
+export const HERO_PHOTOS = ["/hero/hero-1.webp", "/hero/hero-2.webp", "/hero/hero-3.webp", "/hero/hero-4.webp"];
