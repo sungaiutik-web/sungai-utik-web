@@ -1071,7 +1071,8 @@
 }
 
 .rte-editor.prose table {
-  min-width: 420px;
+  min-width: 0;
+  table-layout: auto;
 }
 
 .rte-editor.prose th,
