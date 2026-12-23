@@ -32,7 +32,7 @@ export default function SiteFooter() {
             Universitas Tanjungpura.
           </p>
           <a className="powered" href="https://sayba.id" target="_blank" rel="noopener noreferrer">
-            Powered By <strong>Sayba Arc</strong>
+            Powered by Sayba Arc
           </a>
         </div>
       </div>
