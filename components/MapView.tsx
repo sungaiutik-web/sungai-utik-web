@@ -27,7 +27,8 @@ type Props = {
 };
 
 function icon(point: MapPoint, active: boolean) {
-  const size = point.small ? 18 : 28;
+  const compact = typeof window !== "undefined" && window.innerWidth < 640;
+  const size = point.small ? 18 : compact ? 24 : 28;
   return L.divIcon({
     className: "",
     html: `<span class="pin${point.small ? " pin--sub" : ""}${active ? " is-on" : ""}" data-cat="${point.category}">${point.small ? "" : point.index + 1}</span>`,
@@ -56,14 +57,28 @@ function Controller({
   const map = useMap();
 
   useEffect(() => {
-    if (fit && points.length > 0) {
-      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
-      map.fitBounds(bounds.pad(0.25), { animate: false });
-    } else {
-      map.setView(center, zoom, { animate: false });
-    }
+    const apply = () => {
+      map.invalidateSize();
+      if (fit && points.length > 0) {
+        const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
+        map.fitBounds(bounds.pad(0.3), { animate: false });
+      } else {
+        map.setView(center, zoom, { animate: false });
+      }
+    };
+    // Tunggu satu putaran tata letak supaya Leaflet membaca ukuran kontainer akhir.
+    const timer = window.setTimeout(apply, 80);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewKey]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
 
   useEffect(() => {
     if (!flyToSelected || !selectedId) return;

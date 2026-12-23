@@ -34,8 +34,13 @@ export default function SiteHeader() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   const isOn = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -91,6 +96,8 @@ export default function SiteHeader() {
           </button>
         </div>
       </header>
+
+      {open ? <div className="menu-veil" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
 
       {open ? (
         <nav className="mobile-menu" id="mobile-menu" aria-label="Navigasi utama">

@@ -108,6 +108,7 @@ export default function Tourism({ tourism }: { tourism: TourismContent }) {
   const [view, setView] = useState<"destinations" | "master">("destinations");
   const [category, setCategory] = useState("all");
   const [selectedId, setSelectedId] = useState<string>(tourism.destinations[0]?.id ?? "");
+  const [picked, setPicked] = useState(false);
 
   const categoryLabel = (id: string) => tourism.categories.find((c) => c.id === id)?.label ?? id;
 
@@ -184,7 +185,10 @@ export default function Tourism({ tourism }: { tourism: TourismContent }) {
                       <button
                         type="button"
                         className={`dest-item${dest.id === selectedId ? " is-on" : ""}`}
-                        onClick={() => setSelectedId(dest.id)}
+                        onClick={() => {
+                          setSelectedId(dest.id);
+                          setPicked(true);
+                        }}
                         aria-pressed={dest.id === selectedId}
                       >
                         <span className="dest-dot" data-cat={dest.category} aria-hidden="true" />
@@ -206,8 +210,11 @@ export default function Tourism({ tourism }: { tourism: TourismContent }) {
                   zoom={15}
                   viewKey={`dest-${category}`}
                   selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  flyToSelected
+                  onSelect={(id) => {
+                    setSelectedId(id);
+                    setPicked(true);
+                  }}
+                  flyToSelected={picked}
                   fit
                 />
               </div>
@@ -228,6 +235,7 @@ export default function Tourism({ tourism }: { tourism: TourismContent }) {
                 selectedId={selectedId}
                 onSelect={(id) => {
                   setSelectedId(id);
+                  setPicked(true);
                   setView("destinations");
                 }}
               />
