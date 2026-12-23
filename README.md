@@ -27,8 +27,8 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
 | `/pariwisata` | Peta Leaflet interaktif, filter kategori, detail destinasi, peta master plan |
 | `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
-| `/berita` | Daftar berita dengan filter kategori |
-| `/berita/[slug]` | Artikel berita: sampul, isi berformat, galeri, berita lain |
+| `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
+| `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |
 | `/kontak` | Alamat, waktu kunjungan, kanal resmi, formulir pesan |
 | `/admin` | Panel admin |
 

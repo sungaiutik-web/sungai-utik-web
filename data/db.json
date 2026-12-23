@@ -539,7 +539,8 @@
     "categories": [
       "Berita",
       "Acara",
-      "Program"
+      "Program",
+      "Panduan"
     ],
     "items": [
       {
@@ -605,6 +606,39 @@
         "author": "Pokdarwis Keling Menua",
         "featured": false,
         "content": "# Halaman rumah betang Sungai Utik menjadi panggung Festival Rimba.\n\nAnak-anak, remaja, dan warga menampilkan tarian, musik, serta pakaian adat yang dirawat sejak lama.\n\n## Apa yang bisa disaksikan\n\n- Pertunjukan tari dan musik warga dari berbagai usia.\n- Pameran kain tenun dan kriya buatan perempuan dusun.\n- Kuliner yang dimasak bersama di dapur betang.\n\n## Untuk tamu yang datang\n\nFestival dikelola bersama oleh warga dan Pokdarwis Keling Menua. Tamu mengikuti arahan warga dan diajak mengenal makna tiap pertunjukan sebelum menyaksikannya.\n\n![Suasana Festival Rimba di halaman rumah betang](/images/festival-dance.webp)\n\n### Jadwal dan izin\n\nFestival berlangsung mengikuti agenda adat dusun. Tanyakan tanggal terbaru melalui halaman Kontak sebelum merencanakan kunjungan."
+      },
+      {
+        "id": "panduan-menginap",
+        "slug": "panduan-menginap-di-rumah-betang",
+        "title": "Panduan singkat menginap bersama warga di rumah betang",
+        "category": "Panduan",
+        "date": "2025-06-18",
+        "excerpt": "Apa yang perlu dibawa, bagaimana aturan di dalam betang, dan ke mana bertanya sebelum berangkat.",
+        "body": [],
+        "content": "# Menginap di rumah betang berarti ikut hidup bersama keluarga penghuni untuk beberapa hari.\n\nPokdarwis Keling Menua membagi tamu ke rumah keluarga warga. Fasilitasnya sederhana. Yang tersedia adalah kamar tidur, kamar mandi bersama, dan listrik. Tidak ada hotel atau toko besar di dalam dusun.\n\n## Yang perlu disiapkan\n\n1. Kebutuhan pribadi seperti obat dan alat mandi.\n2. Pakaian sopan untuk berada di rumah betang dan saat masuk hutan.\n3. Alas kaki tertutup untuk jalur setapak.\n4. Uang tunai secukupnya untuk kriya dan keperluan pribadi.\n\n> Keaslian dusun justru terletak pada kesederhanaannya. Datanglah dengan pikiran terbuka.\n\n## Ringkasan kunjungan\n\n| Hal | Ketentuan |\n| --- | --- |\n| Durasi | Umumnya satu sampai tiga malam |\n| Ketersediaan | Dikonfirmasi Pokdarwis sebelum kedatangan |\n| Biaya | Dikonfirmasi bersama pengurus sebelum berangkat |\n| Jam istirahat | Mengikuti kebiasaan keluarga tuan rumah |\n\n### Sebelum berangkat\n\nKirim rencana kedatangan, jumlah orang, dan kebutuhan khusus melalui formulir Kontak. Pokdarwis akan menjawab dengan ketersediaan dan arahan perjalanan.",
+        "cover": "/images/betang-interior.webp",
+        "gallery": [
+          "/images/meeting.webp"
+        ],
+        "author": "Pokdarwis Keling Menua",
+        "featured": false
+      },
+      {
+        "id": "hutan-adat-2025",
+        "slug": "cara-warga-menjaga-hutan-adat",
+        "title": "Cara warga Sungai Utik menjaga hutan adat 9.500 hektar",
+        "category": "Berita",
+        "date": "2025-11-10",
+        "excerpt": "Aturan adat mengatur siapa yang boleh mengambil hasil hutan, sejauh mana, dan kapan. Begitulah hutan tetap utuh.",
+        "body": [],
+        "content": "# Aturan adat mengatur siapa yang boleh mengambil hasil hutan, sejauh mana, dan kapan.\n\nHutan adat Sungai Utik seluas kurang lebih 9.500 hektar dijaga lewat kesepakatan warga. Tidak ada penjaga berseragam. Yang bekerja adalah kebiasaan, pengawasan bersama, dan musyawarah yang dijalankan lembaga adat.\n\n## Tiga aturan yang dijaga\n\n- **Tidak menebang sembarangan.** Kayu hanya diambil untuk kebutuhan warga setelah dibicarakan.\n- **Membatasi perburuan.** Hewan dilindungi agar populasi tetap seimbang.\n- **Menjaga mata air.** Jalur di sekitar sumber air tidak dibuka untuk kegiatan yang merusak.\n\n> Hutan ini warisan. Kalau rusak, tidak ada yang bisa membelinya kembali.\n\n## Pembagian peran\n\n| Pihak | Peran di hutan adat |\n| --- | --- |\n| Gerempong Menua Judan | Menjaga aturan dan menyelesaikan pelanggaran lewat musyawarah |\n| Pokdarwis Keling Menua | Mendampingi tamu dan memastikan kunjungan tidak mengganggu hutan |\n| Warga dusun | Mengawasi, melapor, dan ikut menanam kembali |\n\n### Dukungan hukum\n\nStatus hutan adat diperkuat Keputusan Menteri Lingkungan Hidup dan Kehutanan pada 2022. Sebelumnya, Pemerintah Kabupaten Kapuas Hulu mengakui masyarakat hukum adat Sungai Utik melalui surat keputusan bupati pada 2019.",
+        "cover": "/images/forest.webp",
+        "gallery": [
+          "/images/longhouse.webp",
+          "/images/river.webp"
+        ],
+        "author": "Pokdarwis Keling Menua",
+        "featured": false
       },
       {
         "id": "arutala-2027",
