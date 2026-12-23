@@ -669,7 +669,23 @@
     "lede": "Sampaikan rencana kunjungan, penelitian, atau kolaborasi. Pengelola dusun akan menanggapi pesan Anda.",
     "address": "Dusun Sungai Utik, Desa Batu Lintang, Kecamatan Embaloh Hulu, Kabupaten Kapuas Hulu, Kalimantan Barat",
     "hours": "Kunjungan mengikuti persetujuan Pokdarwis Keling Menua",
-    "channels": []
+    "channels": [
+      {
+        "label": "WhatsApp Pokdarwis",
+        "value": "+62 856-5241-7928",
+        "href": "https://wa.me/6285652417928"
+      },
+      {
+        "label": "Instagram",
+        "value": "@desawisatasungaiutik",
+        "href": "https://www.instagram.com/desawisatasungaiutik"
+      },
+      {
+        "label": "Instagram Festival Rimba",
+        "value": "@festivalrimba.sungaiutik",
+        "href": "https://www.instagram.com/festivalrimba.sungaiutik"
+      }
+    ]
   },
   "messages": []
 }

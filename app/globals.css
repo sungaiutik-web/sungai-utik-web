@@ -4152,3 +4152,100 @@ main + .site-footer {
     animation: none;
   }
 }
+
+/* Footer 4 kolom: brand, navigasi, kontak, kontributor */
+.footer-grid {
+  grid-template-columns: minmax(0, 1.4fr) max-content minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 48px);
+}
+
+.footer-nav {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  grid-template-columns: repeat(2, max-content);
+  gap: 12px 30px;
+  justify-content: start;
+}
+
+.footer-contrib {
+  text-align: right;
+}
+
+.footer-contrib .footer-col-title {
+  margin-bottom: 12px;
+}
+
+.footer-contrib .logoloop {
+  margin-left: auto;
+}
+
+.footer-contact-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-contact-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.footer-contact-list svg {
+  flex: none;
+  margin-top: 3px;
+  color: rgba(243, 242, 239, 0.5);
+}
+
+.footer-contact-list a {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: rgba(243, 242, 239, 0.82);
+  text-decoration: none;
+  transition: color 0.2s var(--ease);
+}
+
+.footer-contact-list a:hover {
+  color: #ffffff;
+}
+
+.footer-contact-list span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(243, 242, 239, 0.48);
+}
+
+@media (max-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brand-col {
+    grid-column: 1 / -1;
+  }
+
+  .footer-contrib {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .footer-contrib .logoloop {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer-brand-col,
+  .footer-contrib {
+    grid-column: auto;
+  }
+}
