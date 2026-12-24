@@ -8,7 +8,7 @@ export default async function AdminDashboard() {
   const stats = [
     { value: db.news.items.length, label: "Berita tersimpan" },
     { value: db.tourism.destinations.length, label: "Destinasi" },
-    { value: db.tourism.destinations.filter((dest) => dest.droneMap).length, label: "Peta citra drone" },
+    { value: db.tourism.destinations.filter((dest) => dest.mapImage).length, label: "Peta wisata" },
     { value: db.messages.length, label: "Pesan masuk" },
   ];
 
@@ -32,7 +32,7 @@ export default async function AdminDashboard() {
       <div className="guide">
         <h2>Cara kerja admin</h2>
         <ol>
-          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta dan peta citra drone, atau Pesan Masuk untuk pesan tamu.</li>
+          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta dan peta wisata, atau Pesan Masuk untuk pesan tamu.</li>
           <li>Baca kotak Cara mengisi di bagian atas setiap halaman. Isinya menjelaskan fungsi kolom dan contoh pengisian.</li>
           <li>Ubah isian, lalu tekan Simpan perubahan. Tombol Lihat di halaman membuka bagian itu di situs.</li>
           <li>Periksa kembali hasilnya di situs. Jika ada salah, kembali ke admin dan sunting lagi.</li>
@@ -40,7 +40,7 @@ export default async function AdminDashboard() {
         <p className="example">
           <strong>Contoh alur: </strong>
           menambah destinasi baru, pilih Destinasi, buka daftar destinasi, tekan Tambah destinasi, isi nama dan koordinat, unggah peta
-          citra drone dan foto, lalu Simpan perubahan.
+          wisata dan foto, gambar titik serta jalurnya, lalu Simpan perubahan.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export default async function AdminDashboard() {
         </Link>
         <Link className="menu-card" href="/admin/destinations">
           <strong>Destinasi pariwisata</strong>
-          <span>Titik peta, kategori, koordinat, peta citra drone, dokumentasi, fasilitas, tips, dan titik detail tiap destinasi.</span>
+          <span>Peta wisata layout A4 dengan titik, jalur, legenda, dokumentasi, fasilitas, dan tips tiap destinasi.</span>
           <em>{db.tourism.destinations.length} destinasi</em>
         </Link>
         <Link className="menu-card" href="/admin/pesan">

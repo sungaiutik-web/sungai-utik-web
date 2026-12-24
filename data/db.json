@@ -138,7 +138,7 @@
   "tourism": {
     "eyebrow": "Pariwisata",
     "title": "Peta destinasi dan tata letak dusun.",
-    "lede": "Peta citra drone menampilkan tata letak tiap destinasi yang dikelola Pokdarwis Keling Menua. Beralih ke tab Peta Navigasi untuk melihat titik destinasi dan rute perjalanan.",
+    "lede": "Peta wisata menampilkan tata letak tiap destinasi beserta titik, jalur, legenda, dan dokumentasinya. Beralih ke tab Peta Navigasi untuk melihat rute perjalanan menuju dusun.",
     "masterPlan": {
       "title": "Peta Master Plan Dusun Sungai Utik",
       "desc": "Gambaran tata letak kawasan: rumah betang sebagai pusat, hutan adat di sisi barat laut, sungai di sisi timur, dan titik fasilitas tamu di sekitar halaman betang.",
@@ -215,7 +215,98 @@
           }
         ],
         "gmapsUrl": "",
-        "droneMap": "/maps/rumah-betang.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Rumah Betang",
+            "note": "Rumah panjang 216 meter, pusat kehidupan dusun.",
+            "x": 0.54,
+            "y": 0.57
+          },
+          {
+            "id": "p2",
+            "label": "Serambi utama",
+            "note": "Ruang bersama untuk berkumpul dan menyambut tamu.",
+            "x": 0.42,
+            "y": 0.43
+          },
+          {
+            "id": "p3",
+            "label": "Bilik keluarga",
+            "note": "Ruang tinggal keluarga penghuni.",
+            "x": 0.66,
+            "y": 0.45
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur dari gerbang dusun",
+            "note": "Jalan datar dari gerbang menuju halaman rumah betang.",
+            "kind": "jalan",
+            "points": [
+              {
+                "x": 0.16,
+                "y": 0.57
+              },
+              {
+                "x": 0.3,
+                "y": 0.56
+              },
+              {
+                "x": 0.4,
+                "y": 0.55
+              },
+              {
+                "x": 0.53,
+                "y": 0.57
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "name": "Jalur dalam rumah betang",
+            "note": "Jalur setapak menyusuri serambi dan bilik keluarga.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.42,
+                "y": 0.43
+              },
+              {
+                "x": 0.54,
+                "y": 0.57
+              },
+              {
+                "x": 0.66,
+                "y": 0.45
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Rumah betang",
+            "kind": "titik"
+          },
+          {
+            "id": "l2",
+            "label": "Jalan dusun",
+            "kind": "jalur"
+          },
+          {
+            "id": "l3",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          },
+          {
+            "id": "l4",
+            "label": "Kawasan dusun",
+            "kind": "kawasan"
+          }
+        ],
+        "mapImage": "/maps/rumah-betang.webp"
       },
       {
         "id": "hutan-adat",
@@ -261,7 +352,90 @@
           }
         ],
         "gmapsUrl": "",
-        "droneMap": "/maps/hutan-adat.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Hutan Adat",
+            "note": "9.500 hektar hutan adat yang dijaga warga.",
+            "x": 0.24,
+            "y": 0.28
+          },
+          {
+            "id": "p2",
+            "label": "Batas hutan adat",
+            "note": "Titik masuk jalur dari dusun.",
+            "x": 0.38,
+            "y": 0.42
+          },
+          {
+            "id": "p3",
+            "label": "Mata air",
+            "note": "Sumber air yang dijaga warga.",
+            "x": 0.3,
+            "y": 0.7
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur masuk hutan",
+            "note": "Jalur setapak dari dusun menuju batas hutan adat.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.4,
+                "y": 0.54
+              },
+              {
+                "x": 0.38,
+                "y": 0.42
+              },
+              {
+                "x": 0.24,
+                "y": 0.28
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "name": "Jalur ke mata air",
+            "note": "Cabang jalur menuju sumber air yang dijaga warga.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.38,
+                "y": 0.42
+              },
+              {
+                "x": 0.3,
+                "y": 0.7
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Hutan adat",
+            "kind": "kawasan"
+          },
+          {
+            "id": "l2",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          },
+          {
+            "id": "l3",
+            "label": "Mata air",
+            "kind": "titik"
+          },
+          {
+            "id": "l4",
+            "label": "Sungai Utik",
+            "kind": "kawasan"
+          }
+        ],
+        "mapImage": "/maps/hutan-adat.webp"
       },
       {
         "id": "sungai-utik",
@@ -297,7 +471,62 @@
           }
         ],
         "gmapsUrl": "",
-        "droneMap": "/maps/sungai-utik.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Sungai Utik",
+            "note": "Sungai yang menjadi nama dusun dan nadi kehidupan warga.",
+            "x": 0.8,
+            "y": 0.55
+          },
+          {
+            "id": "p2",
+            "label": "Tepian perahu",
+            "note": "Titik naik perahu bersama pemandu.",
+            "x": 0.72,
+            "y": 0.64
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur ke tepian",
+            "note": "Jalan kaki dari rumah betang menuju tepian sungai.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.64,
+                "y": 0.58
+              },
+              {
+                "x": 0.72,
+                "y": 0.64
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Sungai Utik",
+            "kind": "kawasan"
+          },
+          {
+            "id": "l2",
+            "label": "Tepian perahu",
+            "kind": "titik"
+          },
+          {
+            "id": "l3",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          }
+        ],
+        "mapImage": "/maps/sungai-utik.webp"
       },
       {
         "id": "tenun-dan-kriya",
@@ -330,7 +559,67 @@
         ],
         "subPoints": [],
         "gmapsUrl": "",
-        "droneMap": "/maps/tenun-dan-kriya.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Tenun dan Kriya Warga",
+            "note": "Kain tenun, tas, dan anyaman buatan perempuan dusun.",
+            "x": 0.43,
+            "y": 0.47
+          },
+          {
+            "id": "p2",
+            "label": "Galeri tenun",
+            "note": "Galeri kecil tempat melihat proses menenun.",
+            "x": 0.33,
+            "y": 0.38
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur dari halaman",
+            "note": "Berjalan kaki dari halaman betang menuju galeri tenun.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.48,
+                "y": 0.5
+              },
+              {
+                "x": 0.43,
+                "y": 0.47
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Rumah betang",
+            "kind": "titik"
+          },
+          {
+            "id": "l2",
+            "label": "Galeri tenun",
+            "kind": "titik"
+          },
+          {
+            "id": "l3",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          },
+          {
+            "id": "l4",
+            "label": "Kawasan dusun",
+            "kind": "kawasan"
+          }
+        ],
+        "mapImage": "/maps/tenun-dan-kriya.webp"
       },
       {
         "id": "dapur-betang",
@@ -363,7 +652,90 @@
         ],
         "subPoints": [],
         "gmapsUrl": "",
-        "droneMap": "/maps/dapur-betang.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Dapur Betang",
+            "note": "Memasak bersama warga dengan bahan dari kebun dan hutan.",
+            "x": 0.58,
+            "y": 0.62
+          },
+          {
+            "id": "p2",
+            "label": "Kebun warga",
+            "note": "Bahan masakan diambil dari kebun di sekitar dusun.",
+            "x": 0.33,
+            "y": 0.72
+          },
+          {
+            "id": "p3",
+            "label": "Meja makan bersama",
+            "note": "Sajian ditata untuk dinikmati bersama di serambi.",
+            "x": 0.65,
+            "y": 0.68
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur ke dapur",
+            "note": "Dari halaman betang menuju area dapur bersama.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.58,
+                "y": 0.62
+              }
+            ]
+          },
+          {
+            "id": "r2",
+            "name": "Jalur ke kebun",
+            "note": "Jalur setapak menuju kebun warga.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.44,
+                "y": 0.64
+              },
+              {
+                "x": 0.33,
+                "y": 0.72
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Dapur betang",
+            "kind": "titik"
+          },
+          {
+            "id": "l2",
+            "label": "Kebun warga",
+            "kind": "kawasan"
+          },
+          {
+            "id": "l3",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          },
+          {
+            "id": "l4",
+            "label": "Kawasan dusun",
+            "kind": "kawasan"
+          }
+        ],
+        "mapImage": "/maps/dapur-betang.webp"
       },
       {
         "id": "homestay-warga",
@@ -393,7 +765,62 @@
         ],
         "subPoints": [],
         "gmapsUrl": "",
-        "droneMap": "/maps/homestay-warga.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Homestay Warga",
+            "note": "Menginap bersama keluarga di rumah dusun.",
+            "x": 0.48,
+            "y": 0.63
+          },
+          {
+            "id": "p2",
+            "label": "Kamar tamu",
+            "note": "Kamar tidur sederhana di rumah keluarga.",
+            "x": 0.37,
+            "y": 0.68
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur ke homestay",
+            "note": "Beberapa menit berjalan kaki dari rumah betang.",
+            "kind": "jalur",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.5,
+                "y": 0.59
+              },
+              {
+                "x": 0.48,
+                "y": 0.63
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Homestay",
+            "kind": "titik"
+          },
+          {
+            "id": "l2",
+            "label": "Rumah betang",
+            "kind": "titik"
+          },
+          {
+            "id": "l3",
+            "label": "Jalur setapak",
+            "kind": "jalur"
+          }
+        ],
+        "mapImage": "/maps/homestay-warga.webp"
       },
       {
         "id": "balai-pertemuan",
@@ -426,7 +853,58 @@
         ],
         "subPoints": [],
         "gmapsUrl": "",
-        "droneMap": "/maps/balai-pertemuan.webp"
+        "mapPoints": [
+          {
+            "id": "p1",
+            "label": "Balai Pertemuan",
+            "note": "Tempat pertemuan, arahan tamu, dan pertunjukan kecil.",
+            "x": 0.5,
+            "y": 0.46
+          },
+          {
+            "id": "p2",
+            "label": "Panggung kecil",
+            "note": "Panggung pertunjukan budaya skala kecil.",
+            "x": 0.6,
+            "y": 0.4
+          }
+        ],
+        "mapRoutes": [
+          {
+            "id": "r1",
+            "name": "Jalur dari halaman",
+            "note": "Dari halaman betang menuju balai pertemuan.",
+            "kind": "jalan",
+            "points": [
+              {
+                "x": 0.54,
+                "y": 0.53
+              },
+              {
+                "x": 0.5,
+                "y": 0.46
+              }
+            ]
+          }
+        ],
+        "mapLegend": [
+          {
+            "id": "l1",
+            "label": "Balai pertemuan",
+            "kind": "titik"
+          },
+          {
+            "id": "l2",
+            "label": "Jalan dusun",
+            "kind": "jalur"
+          },
+          {
+            "id": "l3",
+            "label": "Kawasan dusun",
+            "kind": "kawasan"
+          }
+        ],
+        "mapImage": "/maps/balai-pertemuan.webp"
       }
     ],
     "routes": [

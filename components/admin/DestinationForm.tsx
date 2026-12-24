@@ -3,7 +3,17 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import type { Destination, GalleryImage, SubPoint } from "@/lib/types";
+import MapLayoutEditor from "@/components/admin/MapLayoutEditor";
+import type {
+  Destination,
+  GalleryImage,
+  LayoutLegendItem,
+  LayoutLegendKind,
+  LayoutPoint,
+  LayoutRoute,
+  LayoutRouteKind,
+  SubPoint,
+} from "@/lib/types";
 
 const CoordinatePicker = dynamic(() => import("@/components/admin/CoordinatePicker"), { ssr: false });
 
@@ -53,8 +63,14 @@ export default function DestinationForm({
   const [lat, setLat] = useState(initial?.lat ?? 0);
   const [lng, setLng] = useState(initial?.lng ?? 0);
   const [gmapsUrl, setGmapsUrl] = useState(initial?.gmapsUrl ?? "");
-  const [droneMap, setDroneMap] = useState(initial?.droneMap ?? "");
-  const [uploadingDrone, setUploadingDrone] = useState(false);
+  const [mapImage, setMapImage] = useState(initial?.mapImage ?? "");
+  const [uploadingMap, setUploadingMap] = useState(false);
+  const [mapPoints, setMapPoints] = useState<LayoutPoint[]>(initial?.mapPoints ?? []);
+  const [mapRoutes, setMapRoutes] = useState<LayoutRoute[]>(initial?.mapRoutes ?? []);
+  const [mapLegend, setMapLegend] = useState<LayoutLegendItem[]>(initial?.mapLegend ?? []);
+  const [mapMode, setMapMode] = useState<"select" | "point" | "route">("select");
+  const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
+  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   const [duration, setDuration] = useState(initial?.duration ?? "");
   const [bestTime, setBestTime] = useState(initial?.bestTime ?? "");
   const [access, setAccess] = useState(initial?.access ?? "");
@@ -66,23 +82,81 @@ export default function DestinationForm({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<number | "">("");
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
-  const droneFileRef = useRef<HTMLInputElement | null>(null);
+  const mapFileRef = useRef<HTMLInputElement | null>(null);
 
   const autoLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  const round4 = (value: number) => Math.round(value * 10000) / 10000;
 
-  async function uploadDrone(file: File | undefined) {
+  async function uploadMap(file: File | undefined) {
     if (!file) return;
-    setUploadingDrone(true);
+    setUploadingMap(true);
     setStatus("");
     try {
       const url = await uploadImage(file, true);
-      setDroneMap(url);
+      setMapImage(url);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Gagal mengunggah.");
     } finally {
-      setUploadingDrone(false);
-      if (droneFileRef.current) droneFileRef.current.value = "";
+      setUploadingMap(false);
+      if (mapFileRef.current) mapFileRef.current.value = "";
     }
+  }
+
+  function addMapPoint(x: number, y: number) {
+    const pointId = `p${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const point: LayoutPoint = { id: pointId, label: `Titik ${mapPoints.length + 1}`, note: "", x: round4(x), y: round4(y) };
+    setMapPoints((list) => [...list, point]);
+    setSelectedPointId(pointId);
+  }
+
+  function moveMapPoint(pointId: string, x: number, y: number) {
+    setMapPoints((list) => list.map((point) => (point.id === pointId ? { ...point, x: round4(x), y: round4(y) } : point)));
+  }
+
+  function removeMapPoint(pointId: string) {
+    setMapPoints((list) => list.filter((point) => point.id !== pointId));
+    if (selectedPointId === pointId) setSelectedPointId(null);
+  }
+
+  function startRoute() {
+    const routeId = `r${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const route: LayoutRoute = { id: routeId, name: `Jalur ${mapRoutes.length + 1}`, note: "", kind: "jalur", points: [] };
+    setMapRoutes((list) => [...list, route]);
+    setActiveRouteId(routeId);
+    setSelectedPointId(null);
+    setMapMode("route");
+  }
+
+  function addRouteVertex(routeId: string, x: number, y: number) {
+    setMapRoutes((list) =>
+      list.map((route) => (route.id === routeId ? { ...route, points: [...route.points, { x: round4(x), y: round4(y) }] } : route))
+    );
+  }
+
+  function undoRouteVertex(routeId: string) {
+    setMapRoutes((list) => list.map((route) => (route.id === routeId ? { ...route, points: route.points.slice(0, -1) } : route)));
+  }
+
+  function clearRoute(routeId: string) {
+    setMapRoutes((list) => list.map((route) => (route.id === routeId ? { ...route, points: [] } : route)));
+    setActiveRouteId(routeId);
+    setSelectedPointId(null);
+    setMapMode("route");
+  }
+
+  function removeRoute(routeId: string) {
+    setMapRoutes((list) => list.filter((route) => route.id !== routeId));
+    if (activeRouteId === routeId) {
+      setActiveRouteId(null);
+      if (mapMode === "route") setMapMode("select");
+    }
+  }
+
+  function addLegendItem() {
+    setMapLegend((list) => [
+      ...list,
+      { id: `l${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, label: "", kind: "titik" },
+    ]);
   }
 
   async function uploadTo(index: number, file: File | undefined) {
@@ -129,7 +203,14 @@ export default function DestinationForm({
           .filter((point) => point.name.trim())
           .map((point) => ({ name: point.name.trim(), lat: Number(point.lat) || 0, lng: Number(point.lng) || 0, note: point.note.trim() })),
         gmapsUrl: gmapsUrl.trim(),
-        droneMap: droneMap.trim(),
+        mapImage: mapImage.trim(),
+        mapPoints: mapPoints
+          .filter((point) => point.label.trim())
+          .map((point) => ({ ...point, label: point.label.trim(), note: point.note.trim() })),
+        mapRoutes: mapRoutes
+          .filter((route) => route.points.length > 1)
+          .map((route) => ({ ...route, name: route.name.trim() || "Jalur", note: route.note.trim() })),
+        mapLegend: mapLegend.filter((item) => item.label.trim()).map((item) => ({ ...item, label: item.label.trim() })),
       };
       const next = isNew ? [...list, dest] : list.map((existing) => (existing.id === dest.id ? dest : existing));
       const res = await fetch("/api/content/destinations", {
@@ -172,9 +253,9 @@ export default function DestinationForm({
         <div>
           <h1>{isNew ? "Tambah destinasi" : "Ubah destinasi"}</h1>
           <p className="purpose">
-            Data destinasi dipakai untuk tab Peta Citra Drone (peta drone tiap destinasi) dan tab Peta Navigasi (titik, rute, dan tombol
-            Google Maps). Unggah peta citra drone di bagian Peta citra drone, lalu isi koordinat dengan bantuan citra satelit dan lengkapi
-            cerita serta dokumentasi tempat ini.
+            Data destinasi dipakai untuk tab Peta Wisata (peta layout A4, titik, jalur, legenda, informasi, dan dokumentasi) serta tab Peta
+            Navigasi (titik, rute, dan tombol Google Maps). Unggah gambar peta wisata, lalu gambar titik, jalur, dan legendanya langsung di
+            atas peta.
           </p>
         </div>
         <div className="admin-actions">
@@ -191,14 +272,16 @@ export default function DestinationForm({
         <h2>Cara mengisi</h2>
         <ol>
           <li>Isi nama dan pilih kategori. Kode unik terisi otomatis dari nama untuk destinasi baru.</li>
-          <li>Unggah peta citra drone buatan tim Geo-Digital Initiative di bagian Peta citra drone. Peta ini tampil sebagai tab utama di halaman Pariwisata.</li>
-          <li>Klik peta citra satelit di bagian Peta dan lokasi untuk mengisi lintang dan bujur; angkanya juga bisa ditulis langsung dengan titik desimal.</li>
-          <li>Tautan Google Maps terisi otomatis dari koordinat bila dikosongkan.</li>
-          <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail bila ada.</li>
+          <li>Unggah gambar peta wisata layout landscape rasio A4 buatan tim Geo-Digital Initiative di bagian Peta wisata.</li>
+          <li>Tekan Tambah titik lalu klik peta untuk menaruh titik; seret titik untuk memindahkan; isi label dan catatannya di daftar bawah.</li>
+          <li>Tekan Tambah jalur lalu klik peta berurutan untuk menggambar jalur. Klik titik yang sudah ada untuk menyambung, lalu tekan Selesai.</li>
+          <li>Tambah legenda sesuai peta asli. Legenda, titik, dan jalur tampil tipis di versi web.</li>
+          <li>Klik peta citra satelit di bagian Peta dan lokasi untuk mengisi lintang dan bujur, lalu lengkapi durasi, akses, fasilitas, tips, dan foto dokumentasi.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
-          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724. Durasi: 1 sampai 2 jam.
+          Nama: Rumah Betang. Kategori: Budaya. Titik: Rumah Betang di tengah peta. Jalur: dari gerbang dusun menuju halaman betang. Lintang:
+          0.9042. Bujur: 112.3724.
         </p>
       </div>
 
@@ -260,44 +343,323 @@ export default function DestinationForm({
 
       <div className="card">
         <div className="card-head">
-          <h2>Peta citra drone</h2>
-          <span className="hint">Tampil sebagai tab utama di halaman Pariwisata</span>
+          <h2>Peta wisata</h2>
+          <span className="hint">Tab utama halaman Pariwisata, layout landscape rasio A4</span>
         </div>
+
         <div className="ed-field">
-          <label htmlFor="dest-drone">Gambar peta citra drone</label>
+          <label htmlFor="dest-map">Gambar peta wisata</label>
           <div className="image-row">
             <input
-              id="dest-drone"
+              id="dest-map"
               type="text"
-              value={droneMap}
-              onChange={(event) => setDroneMap(event.target.value)}
+              value={mapImage}
+              onChange={(event) => setMapImage(event.target.value)}
               placeholder="Contoh: /maps/rumah-betang.webp"
             />
             <input
-              ref={droneFileRef}
+              ref={mapFileRef}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
               hidden
-              onChange={(event) => uploadDrone(event.target.files?.[0])}
+              onChange={(event) => uploadMap(event.target.files?.[0])}
             />
-            <button type="button" className="icon-btn" onClick={() => droneFileRef.current?.click()} disabled={uploadingDrone}>
-              {uploadingDrone ? "Mengunggah..." : "Unggah peta"}
+            <button type="button" className="icon-btn" onClick={() => mapFileRef.current?.click()} disabled={uploadingMap}>
+              {uploadingMap ? "Mengunggah..." : "Unggah peta"}
             </button>
-            {droneMap ? (
-              <button type="button" className="icon-btn danger" onClick={() => setDroneMap("")}>
+            {mapImage ? (
+              <button
+                type="button"
+                className="icon-btn danger"
+                onClick={() => {
+                  setMapImage("");
+                  setMapMode("select");
+                  setActiveRouteId(null);
+                }}
+              >
                 Hapus
               </button>
             ) : null}
           </div>
           <span className="ed-help">
-            Unggah peta buatan tim Geo-Digital Initiative (A4/A1, rasio bebas). Peta tampil penuh di tab Peta Citra Drone. Biarkan kosong
-            bila peta destinasi ini belum tersedia.
+            Unggah peta layout buatan tim Geo-Digital Initiative berformat landscape rasio A4. Di versi web, titik, jalur, dan legenda digambar
+            tipis di atas gambar ini. Biarkan kosong bila peta destinasi ini belum tersedia.
           </span>
-          {droneMap ? (
-            <div className="map-preview">
-              <img src={droneMap} alt="Pratinjau peta citra drone" />
+        </div>
+
+        {mapImage ? (
+          <MapLayoutEditor
+            image={mapImage}
+            points={mapPoints}
+            routes={mapRoutes}
+            mode={mapMode}
+            activeRouteId={activeRouteId}
+            selectedPointId={selectedPointId}
+            onSelectPoint={setSelectedPointId}
+            onSelectRoute={(routeId) => {
+              setActiveRouteId(routeId);
+              setSelectedPointId(null);
+            }}
+            onAddPoint={addMapPoint}
+            onMovePoint={moveMapPoint}
+            onAddRouteVertex={addRouteVertex}
+            header={
+              <div className="map-editor-bar">
+                <button
+                  type="button"
+                  className={`icon-btn${mapMode === "point" ? " is-on" : ""}`}
+                  onClick={() => setMapMode(mapMode === "point" ? "select" : "point")}
+                >
+                  Tambah titik
+                </button>
+                <button type="button" className={`icon-btn${mapMode === "route" ? " is-on" : ""}`} onClick={startRoute}>
+                  Tambah jalur
+                </button>
+                {mapMode === "route" && activeRouteId ? (
+                  <>
+                    <button type="button" className="icon-btn" onClick={() => undoRouteVertex(activeRouteId)}>
+                      Titik terakhir
+                    </button>
+                    <button type="button" className="btn btn-dark btn-sm" onClick={() => setMapMode("select")}>
+                      Selesai
+                    </button>
+                  </>
+                ) : null}
+                <span className="map-editor-hint">
+                  {mapMode === "point"
+                    ? "Klik peta untuk menaruh titik baru, lalu sunting labelnya di daftar bawah."
+                    : mapMode === "route"
+                      ? "Klik peta berurutan untuk menggambar jalur. Klik titik yang ada untuk menyambung."
+                      : "Seret titik untuk memindahkan. Klik garis untuk memilih jalur."}
+                </span>
+              </div>
+            }
+          />
+        ) : (
+          <div className="map-editor-empty">Unggah gambar peta wisata untuk mulai menggambar titik, jalur, dan legenda.</div>
+        )}
+
+        <div className="ed-subhead">
+          <h3>Titik pada peta</h3>
+          <span>Ditampilkan tipis di atas peta. Titik pertama menjadi titik utama yang tersorot.</span>
+        </div>
+        {mapPoints.length === 0 ? <p className="ed-help">Belum ada titik. Tekan Tambah titik lalu klik peta.</p> : null}
+        <div className="ed-list">
+          {mapPoints.map((point, index) => (
+            <div
+              className={`ed-item${selectedPointId === point.id ? " is-active" : ""}`}
+              key={point.id}
+              onClick={() => setSelectedPointId(point.id)}
+            >
+              <div className="ed-item-head">
+                <strong>{point.label.trim() || `Titik ${index + 1}`}</strong>
+                <div className="ed-item-tools">
+                  <span className="ed-coord">
+                    {Math.round(point.x * 100)}% , {Math.round(point.y * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeMapPoint(point.id);
+                    }}
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+              <div className="ed-grid-2">
+                <div className="ed-field">
+                  <label htmlFor={`mp-label-${point.id}`}>Label titik</label>
+                  <input
+                    id={`mp-label-${point.id}`}
+                    type="text"
+                    value={point.label}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, label: value } : item)));
+                    }}
+                    placeholder="Contoh: Rumah Betang"
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </div>
+                <div className="ed-field">
+                  <label htmlFor={`mp-note-${point.id}`}>Catatan</label>
+                  <input
+                    id={`mp-note-${point.id}`}
+                    type="text"
+                    value={point.note}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, note: value } : item)));
+                    }}
+                    placeholder="Contoh: Pusat kehidupan dusun"
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </div>
+              </div>
             </div>
-          ) : null}
+          ))}
+        </div>
+
+        <div className="ed-subhead">
+          <h3>Jalur dan rute</h3>
+          <span>Jalur yang digambar di sini menjadi rute di peta wisata.</span>
+        </div>
+        {mapRoutes.length === 0 ? <p className="ed-help">Belum ada jalur. Tekan Tambah jalur lalu klik peta untuk menggambar.</p> : null}
+        <div className="ed-list">
+          {mapRoutes.map((route) => {
+            const on = activeRouteId === route.id;
+            return (
+              <div
+                className={`ed-item${on ? " is-active" : ""}`}
+                key={route.id}
+                onClick={() => {
+                  setActiveRouteId(route.id);
+                  setSelectedPointId(null);
+                }}
+              >
+                <div className="ed-item-head">
+                  <strong>
+                    {route.name.trim() || "Jalur"}
+                    {route.points.length > 0 ? ` · ${route.points.length} titik` : ""}
+                  </strong>
+                  <div className="ed-item-tools">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setActiveRouteId(route.id);
+                        setMapMode("route");
+                      }}
+                    >
+                      Gambar
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        clearRoute(route.id);
+                      }}
+                    >
+                      Kosongkan
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        removeRoute(route.id);
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+                <div className="ed-grid-2">
+                  <div className="ed-field">
+                    <label htmlFor={`mr-name-${route.id}`}>Nama jalur</label>
+                    <input
+                      id={`mr-name-${route.id}`}
+                      type="text"
+                      value={route.name}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setMapRoutes((list) => list.map((item) => (item.id === route.id ? { ...item, name: value } : item)));
+                      }}
+                      placeholder="Contoh: Jalur dari gerbang"
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </div>
+                  <div className="ed-field">
+                    <label htmlFor={`mr-kind-${route.id}`}>Jenis jalur</label>
+                    <select
+                      id={`mr-kind-${route.id}`}
+                      value={route.kind}
+                      onChange={(event) => {
+                        const value = event.target.value as LayoutRouteKind;
+                        setMapRoutes((list) => list.map((item) => (item.id === route.id ? { ...item, kind: value } : item)));
+                      }}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <option value="jalur">Jalur setapak</option>
+                      <option value="jalan">Jalan</option>
+                      <option value="sungai">Sungai</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="ed-field">
+                  <label htmlFor={`mr-note-${route.id}`}>Keterangan rute</label>
+                  <input
+                    id={`mr-note-${route.id}`}
+                    type="text"
+                    value={route.note}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setMapRoutes((list) => list.map((item) => (item.id === route.id ? { ...item, note: value } : item)));
+                    }}
+                    placeholder="Contoh: Jalan datar dari gerbang menuju halaman"
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="ed-subhead">
+          <h3>Legenda peta</h3>
+          <span>Ikuti legenda pada peta asli. Ditampilkan kecil dan tipis di versi web.</span>
+        </div>
+        {mapLegend.length === 0 ? <p className="ed-help">Belum ada legenda.</p> : null}
+        <div className="ed-list">
+          {mapLegend.map((item) => (
+            <div className="legend-row" key={item.id}>
+              <div className="ed-field">
+                <label htmlFor={`ml-label-${item.id}`}>Nama legenda</label>
+                <input
+                  id={`ml-label-${item.id}`}
+                  type="text"
+                  value={item.label}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setMapLegend((list) => list.map((row) => (row.id === item.id ? { ...row, label: value } : row)));
+                  }}
+                  placeholder="Contoh: Jalur setapak"
+                />
+              </div>
+              <div className="ed-field">
+                <label htmlFor={`ml-kind-${item.id}`}>Simbol</label>
+                <select
+                  id={`ml-kind-${item.id}`}
+                  value={item.kind}
+                  onChange={(event) => {
+                    const value = event.target.value as LayoutLegendKind;
+                    setMapLegend((list) => list.map((row) => (row.id === item.id ? { ...row, kind: value } : row)));
+                  }}
+                >
+                  <option value="titik">Titik</option>
+                  <option value="jalur">Jalur</option>
+                  <option value="kawasan">Kawasan</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                className="icon-btn danger"
+                onClick={() => setMapLegend((list) => list.filter((row) => row.id !== item.id))}
+              >
+                Hapus
+              </button>
+            </div>
+          ))}
+        </div>
+        <div>
+          <button type="button" className="icon-btn ed-add" onClick={addLegendItem}>
+            Tambah legenda
+          </button>
         </div>
       </div>
 

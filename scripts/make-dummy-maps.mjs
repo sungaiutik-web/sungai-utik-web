@@ -31,18 +31,11 @@ function esc(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-const CATEGORY_FEATURES = {
-  budaya: ["Rumah betang", "Serambi", "Bilik keluarga", "Galeri tenun"],
-  alam: ["Jalur setapak", "Mata air", "Tepian sungai", "Rimba adat"],
-  kuliner: ["Dapur betang", "Kebun warga", "Meja makan", "Tungku kayu"],
-  fasilitas: ["Homestay", "Balai pertemuan", "Parkir", "Toilet"],
-};
-
-function buildSvg(dest, index) {
+function buildSvg(dest) {
   const rand = rng(hash(dest.id));
   const r = (min, max) => min + rand() * (max - min);
   const W = 1600;
-  const H = 1100;
+  const H = 1131;
 
   const greens = ["#3d5738", "#48653f", "#53724a", "#5c7c50", "#364e32", "#65865a"];
   const canopies = [];
@@ -113,30 +106,6 @@ function buildSvg(dest, index) {
     );
   }
 
-  const labels =
-    dest.subPoints.length > 0
-      ? dest.subPoints.map((point) => point.name)
-      : [CATEGORY_FEATURES[dest.category]?.[index % 4] ?? "Titik utama", dest.name, "Jalur tamu"];
-  const slots = [
-    { x: cx - 360, y: cy - 210 },
-    { x: cx + 170, y: cy - 180 },
-    { x: cx + 90, y: cy + 190 },
-    { x: cx - 390, y: cy + 150 },
-  ];
-  const pins = labels.slice(0, 3).map((label, i) => {
-    const slot = slots[(i + index) % slots.length];
-    const text = esc(label);
-    const w = Math.max(120, label.length * 11 + 46);
-    return (
-      `<g>` +
-      `<line x1="${slot.x + 16}" y1="${slot.y + 16}" x2="${cx + (i === 0 ? -60 : i === 1 ? 70 : -10)}" y2="${cy + (i === 0 ? -20 : i === 1 ? -30 : 26)}" stroke="#f3f2ef" stroke-width="3" stroke-dasharray="7 7" opacity="0.85"/>` +
-      `<circle cx="${slot.x + 16}" cy="${slot.y + 16}" r="11" fill="#cf0a16" stroke="#ffffff" stroke-width="4"/>` +
-      `<rect x="${slot.x - w + 16}" y="${slot.y - 16}" width="${w}" height="40" rx="20" fill="#f3f2ef" opacity="0.95"/>` +
-      `<text x="${slot.x + 4}" y="${slot.y + 11}" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="600" fill="#121212">${text}</text>` +
-      `</g>`
-    );
-  });
-
   const categoryLabel = db.tourism.categories.find((cat) => cat.id === dest.category)?.label ?? dest.category;
   const name = esc(dest.name);
   const headerW = Math.max(430, Math.min(760, name.length * 19 + 90));
@@ -185,19 +154,13 @@ function buildSvg(dest, index) {
   </g>
   <g filter="url(#soft)">
     <rect x="40" y="40" width="${headerW.toFixed(0)}" height="126" rx="18" fill="#f3f2ef" opacity="0.95"/>
-    <text x="66" y="76" font-family="Consolas, monospace" font-size="14" letter-spacing="3" fill="#a10610">PETA CITRA DRONE · DUMMY</text>
+    <text x="66" y="76" font-family="Consolas, monospace" font-size="14" letter-spacing="3" fill="#a10610">PETA WISATA · DUMMY</text>
     <text x="66" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.5" fill="#121212">${name}</text>
     <text x="66" y="146" font-family="Consolas, monospace" font-size="14.5" fill="#5a5a56">${categoryLabel.toUpperCase()} · ${coord}</text>
   </g>
   <g>
     <rect x="${W - 178}" y="40" width="138" height="42" rx="21" fill="#cf0a16"/>
     <text x="${W - 109}" y="68" text-anchor="middle" font-family="Consolas, monospace" font-size="16" font-weight="700" letter-spacing="2" fill="#ffffff">DUMMY</text>
-  </g>
-  ${pins.join("\n  ")}
-  <g filter="url(#soft)">
-    <rect x="40" y="${H - 88}" width="760" height="48" rx="14" fill="#f3f2ef" opacity="0.94"/>
-    <text x="64" y="${H - 57}" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" fill="#121212">Peta: Tim Geo-Digital Initiative ARUTALA 2027</text>
-    <text x="402" y="${H - 57}" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#5a5a56">· Gambar sementara, ganti melalui admin destinasi</text>
   </g>
   <g transform="translate(${W - 300} ${H - 78})">
     <rect x="0" y="0" width="250" height="40" rx="10" fill="#121212" opacity="0.55"/>
@@ -212,7 +175,7 @@ function buildSvg(dest, index) {
 const results = [];
 for (let i = 0; i < db.tourism.destinations.length; i += 1) {
   const dest = db.tourism.destinations[i];
-  const svg = buildSvg(dest, i);
+  const svg = buildSvg(dest);
   const file = path.join(outDir, `${dest.id}.webp`);
   await sharp(Buffer.from(svg)).webp({ quality: 82 }).toFile(file);
   results.push({ id: dest.id, file, size: fs.statSync(file).size });

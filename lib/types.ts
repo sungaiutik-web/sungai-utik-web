@@ -41,6 +41,22 @@ export type OrganizationContent = {
 
 export type SubPoint = { name: string; lat: number; lng: number; note: string };
 
+export type LayoutPoint = { id: string; label: string; note: string; x: number; y: number };
+
+export type LayoutRouteKind = "jalan" | "jalur" | "sungai";
+
+export type LayoutRoute = {
+  id: string;
+  name: string;
+  note: string;
+  kind: LayoutRouteKind;
+  points: { x: number; y: number }[];
+};
+
+export type LayoutLegendKind = "titik" | "jalur" | "kawasan";
+
+export type LayoutLegendItem = { id: string; label: string; kind: LayoutLegendKind };
+
 export type Destination = {
   id: string;
   name: string;
@@ -57,7 +73,10 @@ export type Destination = {
   images: GalleryImage[];
   subPoints: SubPoint[];
   gmapsUrl: string;
-  droneMap: string;
+  mapImage: string;
+  mapPoints: LayoutPoint[];
+  mapRoutes: LayoutRoute[];
+  mapLegend: LayoutLegendItem[];
 };
 
 export type Route = {
