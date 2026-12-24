@@ -25,7 +25,7 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/` | Hero dinding foto, lalu ringkasan Tentang, Pariwisata, Informasi, Kontak |
 | `/tentang` | Cerita dusun, angka kunci, praktik adat, galeri |
 | `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
-| `/pariwisata` | Dua tab peta: Peta Navigasi (titik destinasi, filter kategori, detail, rute perjalanan, tombol Google Maps) dan Peta Citra Satelit (peta buatan tim Geo-Digital Initiative atau citra satelit dengan titik destinasi) |
+| `/pariwisata` | Dua tab peta: Peta Citra Drone (default, peta drone tiap destinasi) dan Peta Navigasi (opsional, Leaflet: titik destinasi, filter kategori, detail, rute perjalanan, tombol Google Maps) |
 | `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
 | `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
 | `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |
@@ -63,8 +63,7 @@ Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada
 | --- | --- |
 | Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
 | Berita | Daftar berita dengan pencarian dan filter; editor dibuka sebagai halaman penuh tanpa pop-up, tulisan langsung tampil terformat, unggah sampul dan galeri, berita unggulan |
-| Destinasi | Daftar destinasi dan halaman editor penuh. Formulir memuat peta citra satelit sebagai acuan koordinat (klik peta mengisi lintang dan bujur), tautan Google Maps, cerita, fasilitas, tips, dokumentasi, titik detail |
-| Peta | Mengunggah peta buatan tim Geo-Digital Initiative untuk tab Peta Citra Satelit: judul, deskripsi, gambar, urut, sunting dan hapus |
+| Destinasi | Daftar destinasi dan halaman editor penuh. Formulir memuat unggahan peta citra drone tiap destinasi (tampil sebagai tab utama Pariwisata), peta citra satelit sebagai acuan koordinat (klik peta mengisi lintang dan bujur), tautan Google Maps, cerita, fasilitas, tips, dokumentasi, titik detail |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
 Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
@@ -89,8 +88,7 @@ oleh `components/ArticleContent.tsx`. Konten lama berformat Markdown dikonversi 
 
 Proyek Supabase berisi:
 
-- `destinations`: titik peta pariwisata (id, nama, kategori, koordinat, tautan Google Maps, dokumentasi, fasilitas, tips, titik detail, urutan).
-- `custom_maps`: peta citra satelit buatan tim Geo-Digital Initiative (id, judul, deskripsi, gambar, urutan).
+- `destinations`: destinasi pariwisata (id, nama, kategori, koordinat, tautan Google Maps, peta citra drone `drone_map`, dokumentasi, fasilitas, tips, titik detail, urutan).
 - `news`: berita (id, slug, judul, kategori, tanggal, ringkasan, isi Markdown, sampul, galeri, penulis, unggulan, urutan).
 - `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
 - `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
@@ -110,7 +108,8 @@ Berkas SQL:
 supabase/migrations/0001_init.sql          is_admin(), RLS, grants, bucket media, admin_whitelist
 supabase/migrations/0002_content_tables.sql tabel destinations dan news, hapus site_content
 supabase/migrations/0003_destination_map_fields.sql field peta destinasi (sebagian diganti oleh 0004)
-supabase/migrations/0004_custom_maps_and_routes.sql tabel custom_maps, hapus centang dan label peta cetak
+supabase/migrations/0004_custom_maps_and_routes.sql tabel custom_maps, hapus centang dan label peta cetak (tabel custom_maps dihapus di 0005)
+supabase/migrations/0005_destination_drone_map.sql kolom drone_map di destinations, hapus tabel custom_maps
 supabase/seed.sql                          isi awal destinasi dan berita dari data/db.json
 ```
 
@@ -133,6 +132,10 @@ destinasi, gerbang FAQ halus. Footer memuat tautan Powered By Sayba Arc ke sayba
 Next.js 16 App Router, React 19, TypeScript, CSS biasa (token di `app/globals.css`), Supabase
 (@supabase/supabase-js, @supabase/ssr), Leaflet + react-leaflet, sharp, lucide-react, Inter Tight
 dan IBM Plex Mono lewat `next/font`.
+
+Peta citra drone tiap destinasi memakai gambar di `public/maps/<id>.webp`. Karena peta asli tim
+Geo-Digital Initiative belum tersedia, gambar tersebut masih dummy yang dibuat
+`scripts/make-dummy-maps.mjs`; ganti melalui admin destinasi saat peta asli sudah ada.
 
 ```
 app/

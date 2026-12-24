@@ -31,20 +31,13 @@ type Props = {
   flyToSelected?: boolean;
   fit?: boolean;
   fitPoints?: [number, number][];
-  imagery?: "street" | "satellite";
   routes?: MapRoute[];
   activeRouteId?: string | null;
 };
 
 const TILES = {
-  street: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  },
-  satellite: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles: Esri, Maxar, Earthstar Geographics",
-  },
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 };
 
 function icon(point: MapPoint, active: boolean) {
@@ -125,14 +118,12 @@ export default function MapView({
   flyToSelected = false,
   fit = false,
   fitPoints,
-  imagery = "street",
   routes = [],
   activeRouteId = null,
 }: Props) {
-  const tiles = TILES[imagery];
   return (
     <MapContainer center={center} zoom={zoom} scrollWheelZoom style={{ height: "100%", width: "100%" }}>
-      <TileLayer key={imagery} url={tiles.url} attribution={tiles.attribution} />
+      <TileLayer url={TILES.url} attribution={TILES.attribution} />
       <Controller
         center={center}
         zoom={zoom}

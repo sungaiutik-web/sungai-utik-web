@@ -20,9 +20,14 @@ export async function POST(request: Request) {
 
   const input = Buffer.from(await file.arrayBuffer());
   const name = `${Date.now().toString(36)}-${randomBytes(4).toString("hex")}.webp`;
+  const wide = form?.get("wide") === "1";
   let output: Buffer;
   try {
-    output = await sharp(input).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    output = await sharp(input)
+      .rotate()
+      .resize({ width: wide ? 2560 : 1600, withoutEnlargement: true })
+      .webp({ quality: wide ? 84 : 80 })
+      .toBuffer();
   } catch {
     return NextResponse.json({ error: "Gambar tidak dapat dibaca." }, { status: 400 });
   }

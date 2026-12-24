@@ -1076,3 +1076,17 @@
   border: 2px solid #ffffff;
   box-shadow: 0 0 0 4px rgba(207, 10, 22, 0.32);
 }
+
+.map-preview {
+  margin-top: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.map-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

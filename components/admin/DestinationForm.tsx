@@ -16,9 +16,10 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-async function uploadImage(file: File): Promise<string> {
+async function uploadImage(file: File, wide = false): Promise<string> {
   const form = new FormData();
   form.append("file", file);
+  if (wide) form.append("wide", "1");
   const res = await fetch("/api/upload", { method: "POST", body: form });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Gagal mengunggah gambar.");
@@ -52,6 +53,8 @@ export default function DestinationForm({
   const [lat, setLat] = useState(initial?.lat ?? 0);
   const [lng, setLng] = useState(initial?.lng ?? 0);
   const [gmapsUrl, setGmapsUrl] = useState(initial?.gmapsUrl ?? "");
+  const [droneMap, setDroneMap] = useState(initial?.droneMap ?? "");
+  const [uploadingDrone, setUploadingDrone] = useState(false);
   const [duration, setDuration] = useState(initial?.duration ?? "");
   const [bestTime, setBestTime] = useState(initial?.bestTime ?? "");
   const [access, setAccess] = useState(initial?.access ?? "");
@@ -63,8 +66,24 @@ export default function DestinationForm({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<number | "">("");
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  const droneFileRef = useRef<HTMLInputElement | null>(null);
 
   const autoLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+  async function uploadDrone(file: File | undefined) {
+    if (!file) return;
+    setUploadingDrone(true);
+    setStatus("");
+    try {
+      const url = await uploadImage(file, true);
+      setDroneMap(url);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Gagal mengunggah.");
+    } finally {
+      setUploadingDrone(false);
+      if (droneFileRef.current) droneFileRef.current.value = "";
+    }
+  }
 
   async function uploadTo(index: number, file: File | undefined) {
     if (!file) return;
@@ -110,6 +129,7 @@ export default function DestinationForm({
           .filter((point) => point.name.trim())
           .map((point) => ({ name: point.name.trim(), lat: Number(point.lat) || 0, lng: Number(point.lng) || 0, note: point.note.trim() })),
         gmapsUrl: gmapsUrl.trim(),
+        droneMap: droneMap.trim(),
       };
       const next = isNew ? [...list, dest] : list.map((existing) => (existing.id === dest.id ? dest : existing));
       const res = await fetch("/api/content/destinations", {
@@ -152,9 +172,9 @@ export default function DestinationForm({
         <div>
           <h1>{isNew ? "Tambah destinasi" : "Ubah destinasi"}</h1>
           <p className="purpose">
-            Data destinasi dipakai untuk tab Peta Navigasi: titik di peta, rute perjalanan, dan tombol Google Maps. Isi koordinat dengan
-            bantuan citra satelit di bawah, lalu lengkapi cerita dan dokumentasi tempat ini. Peta citra satelit buatan tim Geo-Digital
-            Initiative diatur di menu Peta.
+            Data destinasi dipakai untuk tab Peta Citra Drone (peta drone tiap destinasi) dan tab Peta Navigasi (titik, rute, dan tombol
+            Google Maps). Unggah peta citra drone di bagian Peta citra drone, lalu isi koordinat dengan bantuan citra satelit dan lengkapi
+            cerita serta dokumentasi tempat ini.
           </p>
         </div>
         <div className="admin-actions">
@@ -171,6 +191,7 @@ export default function DestinationForm({
         <h2>Cara mengisi</h2>
         <ol>
           <li>Isi nama dan pilih kategori. Kode unik terisi otomatis dari nama untuk destinasi baru.</li>
+          <li>Unggah peta citra drone buatan tim Geo-Digital Initiative di bagian Peta citra drone. Peta ini tampil sebagai tab utama di halaman Pariwisata.</li>
           <li>Klik peta citra satelit di bagian Peta dan lokasi untuk mengisi lintang dan bujur; angkanya juga bisa ditulis langsung dengan titik desimal.</li>
           <li>Tautan Google Maps terisi otomatis dari koordinat bila dikosongkan.</li>
           <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail bila ada.</li>
@@ -234,6 +255,49 @@ export default function DestinationForm({
           <label htmlFor="dest-description">Deskripsi lengkap</label>
           <textarea id="dest-description" rows={4} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Contoh: Rumah betang adalah pusat kehidupan Sungai Utik." />
           <span className="ed-help">Dua sampai empat kalimat tentang apa yang dilihat dan dilakukan tamu.</span>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <h2>Peta citra drone</h2>
+          <span className="hint">Tampil sebagai tab utama di halaman Pariwisata</span>
+        </div>
+        <div className="ed-field">
+          <label htmlFor="dest-drone">Gambar peta citra drone</label>
+          <div className="image-row">
+            <input
+              id="dest-drone"
+              type="text"
+              value={droneMap}
+              onChange={(event) => setDroneMap(event.target.value)}
+              placeholder="Contoh: /maps/rumah-betang.webp"
+            />
+            <input
+              ref={droneFileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              hidden
+              onChange={(event) => uploadDrone(event.target.files?.[0])}
+            />
+            <button type="button" className="icon-btn" onClick={() => droneFileRef.current?.click()} disabled={uploadingDrone}>
+              {uploadingDrone ? "Mengunggah..." : "Unggah peta"}
+            </button>
+            {droneMap ? (
+              <button type="button" className="icon-btn danger" onClick={() => setDroneMap("")}>
+                Hapus
+              </button>
+            ) : null}
+          </div>
+          <span className="ed-help">
+            Unggah peta buatan tim Geo-Digital Initiative (A4/A1, rasio bebas). Peta tampil penuh di tab Peta Citra Drone. Biarkan kosong
+            bila peta destinasi ini belum tersedia.
+          </span>
+          {droneMap ? (
+            <div className="map-preview">
+              <img src={droneMap} alt="Pratinjau peta citra drone" />
+            </div>
+          ) : null}
         </div>
       </div>
 

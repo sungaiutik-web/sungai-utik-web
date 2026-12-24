@@ -138,7 +138,7 @@
   "tourism": {
     "eyebrow": "Pariwisata",
     "title": "Peta destinasi dan tata letak dusun.",
-    "lede": "Semua titik di peta dikelola Pokdarwis Keling Menua. Pilih titik atau daftar untuk melihat dokumentasi, akses, dan informasi penting tiap destinasi.",
+    "lede": "Peta citra drone menampilkan tata letak tiap destinasi yang dikelola Pokdarwis Keling Menua. Beralih ke tab Peta Navigasi untuk melihat titik destinasi dan rute perjalanan.",
     "masterPlan": {
       "title": "Peta Master Plan Dusun Sungai Utik",
       "desc": "Gambaran tata letak kawasan: rumah betang sebagai pusat, hutan adat di sisi barat laut, sungai di sisi timur, dan titik fasilitas tamu di sekitar halaman betang.",
@@ -214,7 +214,8 @@
             "note": "Ruang tinggal keluarga penghuni."
           }
         ],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/rumah-betang.webp"
       },
       {
         "id": "hutan-adat",
@@ -259,7 +260,8 @@
             "note": "Sumber air yang dijaga warga."
           }
         ],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/hutan-adat.webp"
       },
       {
         "id": "sungai-utik",
@@ -294,7 +296,8 @@
             "note": "Titik naik perahu bersama pemandu."
           }
         ],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/sungai-utik.webp"
       },
       {
         "id": "tenun-dan-kriya",
@@ -326,7 +329,8 @@
           }
         ],
         "subPoints": [],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/tenun-dan-kriya.webp"
       },
       {
         "id": "dapur-betang",
@@ -358,7 +362,8 @@
           }
         ],
         "subPoints": [],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/dapur-betang.webp"
       },
       {
         "id": "homestay-warga",
@@ -387,7 +392,8 @@
           }
         ],
         "subPoints": [],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/homestay-warga.webp"
       },
       {
         "id": "balai-pertemuan",
@@ -419,7 +425,8 @@
           }
         ],
         "subPoints": [],
-        "gmapsUrl": ""
+        "gmapsUrl": "",
+        "droneMap": "/maps/balai-pertemuan.webp"
       }
     ],
     "routes": [
@@ -752,6 +759,5 @@
       }
     ]
   },
-  "messages": [],
-  "customMaps": []
+  "messages": []
 }

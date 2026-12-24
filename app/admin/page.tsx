@@ -7,8 +7,8 @@ export default async function AdminDashboard() {
   const db = await getDb();
   const stats = [
     { value: db.news.items.length, label: "Berita tersimpan" },
-    { value: db.tourism.destinations.length, label: "Destinasi di peta" },
-    { value: db.customMaps.length, label: "Peta citra satelit" },
+    { value: db.tourism.destinations.length, label: "Destinasi" },
+    { value: db.tourism.destinations.filter((dest) => dest.droneMap).length, label: "Peta citra drone" },
     { value: db.messages.length, label: "Pesan masuk" },
   ];
 
@@ -18,8 +18,8 @@ export default async function AdminDashboard() {
         <div>
           <h1>Dashboard admin</h1>
           <p className="purpose">
-            Panel ini mengelola konten yang berubah di situs Dusun Sungai Utik: berita, titik destinasi peta, dan pesan dari formulir
-            kontak. Teks halaman dan judul situs diatur di kode, bukan di panel. Setiap perubahan langsung tampil setelah disimpan.
+            Panel ini mengelola konten yang berubah di situs Dusun Sungai Utik: berita, destinasi peta, dan pesan dari formulir kontak.
+            Teks halaman dan judul situs diatur di kode, bukan di panel. Setiap perubahan langsung tampil setelah disimpan.
           </p>
         </div>
         <div className="admin-actions">
@@ -32,15 +32,15 @@ export default async function AdminDashboard() {
       <div className="guide">
         <h2>Cara kerja admin</h2>
         <ol>
-          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta, Peta untuk peta citra satelit, atau Pesan Masuk untuk pesan tamu.</li>
+          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta dan peta citra drone, atau Pesan Masuk untuk pesan tamu.</li>
           <li>Baca kotak Cara mengisi di bagian atas setiap halaman. Isinya menjelaskan fungsi kolom dan contoh pengisian.</li>
           <li>Ubah isian, lalu tekan Simpan perubahan. Tombol Lihat di halaman membuka bagian itu di situs.</li>
           <li>Periksa kembali hasilnya di situs. Jika ada salah, kembali ke admin dan sunting lagi.</li>
         </ol>
         <p className="example">
           <strong>Contoh alur: </strong>
-          menambah destinasi baru, pilih Destinasi, buka daftar destinasi, tekan Tambah destinasi, isi nama dan koordinat, unggah foto, lalu
-          Simpan perubahan.
+          menambah destinasi baru, pilih Destinasi, buka daftar destinasi, tekan Tambah destinasi, isi nama dan koordinat, unggah peta
+          citra drone dan foto, lalu Simpan perubahan.
         </p>
       </div>
 
@@ -61,13 +61,8 @@ export default async function AdminDashboard() {
         </Link>
         <Link className="menu-card" href="/admin/destinations">
           <strong>Destinasi pariwisata</strong>
-          <span>Titik peta, kategori, koordinat, dokumentasi, fasilitas, tips, dan titik detail tiap destinasi.</span>
+          <span>Titik peta, kategori, koordinat, peta citra drone, dokumentasi, fasilitas, tips, dan titik detail tiap destinasi.</span>
           <em>{db.tourism.destinations.length} destinasi</em>
-        </Link>
-        <Link className="menu-card" href="/admin/peta">
-          <strong>Peta citra satelit</strong>
-          <span>Mengunggah peta buatan tim Geo-Digital Initiative untuk tab Peta Citra Satelit di halaman Pariwisata.</span>
-          <em>{db.customMaps.length} peta</em>
         </Link>
         <Link className="menu-card" href="/admin/pesan">
           <strong>Pesan masuk</strong>

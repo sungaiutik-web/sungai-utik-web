@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import type { CustomMap, Destination, TourismContent } from "@/lib/types";
+import type { Destination, TourismContent } from "@/lib/types";
 import type { MapPoint } from "./MapView";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false });
@@ -111,18 +111,16 @@ function Detail({
   );
 }
 
-export default function Tourism({ tourism, maps }: { tourism: TourismContent; maps: CustomMap[] }) {
-  const [view, setView] = useState<"navigasi" | "satelit">("navigasi");
+export default function Tourism({ tourism }: { tourism: TourismContent }) {
+  const [view, setView] = useState<"drone" | "navigasi">("drone");
   const [category, setCategory] = useState("all");
   const [selectedId, setSelectedId] = useState<string>(tourism.destinations[0]?.id ?? "");
   const [picked, setPicked] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
-  const [selectedMapId, setSelectedMapId] = useState<string>(maps[0]?.id ?? "");
 
   const categoryLabel = (id: string) => tourism.categories.find((c) => c.id === id)?.label ?? id;
-  const selected = tourism.destinations.find((d) => d.id === selectedId) ?? null;
+  const selected = tourism.destinations.find((d) => d.id === selectedId) ?? tourism.destinations[0] ?? null;
   const activeRoute = tourism.routes.find((route) => route.id === selectedRoute) ?? null;
-  const activeMap = maps.find((map) => map.id === selectedMapId) ?? maps[0] ?? null;
 
   const filtered = useMemo(
     () => tourism.destinations.filter((d) => category === "all" || d.category === category),
@@ -139,12 +137,20 @@ export default function Tourism({ tourism, maps }: { tourism: TourismContent; ma
   });
 
   const filteredPoints = filtered.map((d) => toPoint(d, tourism.destinations.findIndex((x) => x.id === d.id)));
-  const allPoints = tourism.destinations.map(toPoint);
   const defaultCenter: [number, number] = [tourism.masterPlan.lat, tourism.masterPlan.lng];
 
   return (
     <>
       <div className="views" role="tablist" aria-label="Tampilan peta">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "drone"}
+          className={`tab${view === "drone" ? " is-on" : ""}`}
+          onClick={() => setView("drone")}
+        >
+          Peta Citra Drone
+        </button>
         <button
           type="button"
           role="tab"
@@ -154,18 +160,46 @@ export default function Tourism({ tourism, maps }: { tourism: TourismContent; ma
         >
           Peta Navigasi
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={view === "satelit"}
-          className={`tab${view === "satelit" ? " is-on" : ""}`}
-          onClick={() => setView("satelit")}
-        >
-          Peta Citra Satelit
-        </button>
       </div>
 
-      {view === "navigasi" ? (
+      {view === "drone" ? (
+        <div className="panel-in" key="drone">
+          <div className="chips drone-chips" role="group" aria-label="Pilih destinasi">
+            {tourism.destinations.map((dest) => (
+              <button
+                key={dest.id}
+                type="button"
+                className={`chip${dest.id === selected?.id ? " is-on" : ""}`}
+                aria-pressed={dest.id === selected?.id}
+                onClick={() => setSelectedId(dest.id)}
+              >
+                {dest.name}
+              </button>
+            ))}
+          </div>
+
+          {selected?.droneMap ? (
+            <figure className="drone-map">
+              <span className="media-frame">
+                <img src={selected.droneMap} alt={`Peta citra drone ${selected.name}`} loading="lazy" />
+              </span>
+              <figcaption>
+                <div className="drone-cap-head">
+                  <strong>{selected.name}</strong>
+                  <span className="drone-cat">{categoryLabel(selected.category)}</span>
+                </div>
+                <p>{selected.summary}</p>
+                <em>Peta: Tim Geo-Digital Initiative ARUTALA 2027</em>
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="drone-empty">
+              <strong>Peta citra drone belum tersedia</strong>
+              <p>Peta untuk {selected?.name ?? "destinasi ini"} belum diunggah. Pengelola dapat menambahkannya melalui admin destinasi.</p>
+            </div>
+          )}
+        </div>
+      ) : (
         <div className="panel-in" key="navigasi">
           <div className="tourism-layout">
             <div className="dest-panel">
@@ -261,50 +295,6 @@ export default function Tourism({ tourism, maps }: { tourism: TourismContent; ma
           ) : null}
 
           {selected ? <Detail key={selected.id} dest={selected} categoryLabel={categoryLabel(selected.category)} Map={MapView} /> : null}
-        </div>
-      ) : (
-        <div className="panel-in" key="satelit">
-          {activeMap ? (
-            <>
-              {maps.length > 1 ? (
-                <div className="chips satelit-chips" role="group" aria-label="Pilih peta">
-                  {maps.map((map) => (
-                    <button
-                      type="button"
-                      key={map.id}
-                      className={`chip${map.id === activeMap.id ? " is-on" : ""}`}
-                      onClick={() => setSelectedMapId(map.id)}
-                    >
-                      {map.title}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <figure className="satelit-map">
-                <img src={activeMap.image} alt={activeMap.title} loading="lazy" />
-                <figcaption>
-                  <strong>{activeMap.title}</strong>
-                  {activeMap.description ? <span>{activeMap.description}</span> : null}
-                  <em>Peta: Tim Geo-Digital Initiative ARUTALA 2027</em>
-                </figcaption>
-              </figure>
-            </>
-          ) : (
-            <div className="satelit-fallback">
-              <div className="map-frame">
-                <MapView
-                  points={allPoints}
-                  center={defaultCenter}
-                  zoom={14}
-                  viewKey="satelit"
-                  imagery="satellite"
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                />
-              </div>
-              <p className="satelit-note">Peta buatan tim Geo-Digital Initiative belum diunggah. Citra satelit ini menampilkan titik destinasi.</p>
-            </div>
-          )}
         </div>
       )}
     </>

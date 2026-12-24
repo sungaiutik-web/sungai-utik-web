@@ -57,6 +57,7 @@ export type Destination = {
   images: GalleryImage[];
   subPoints: SubPoint[];
   gmapsUrl: string;
+  droneMap: string;
 };
 
 export type Route = {
@@ -65,13 +66,6 @@ export type Route = {
   duration: string;
   desc: string;
   points: [number, number][];
-};
-
-export type CustomMap = {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
 };
 
 export type TourismContent = {
@@ -157,7 +151,6 @@ export type Database = {
   information: InformationContent;
   news: NewsContent;
   contact: ContactContent;
-  customMaps: CustomMap[];
   messages: Message[];
 };
 

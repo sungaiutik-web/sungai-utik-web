@@ -54,9 +54,8 @@ export default function DestinationsList({
         <div>
           <h1>Destinasi pariwisata</h1>
           <p className="purpose">
-            Mengatur titik yang tampil di tab Peta Navigasi halaman Pariwisata. Titik dipakai bersama rute perjalanan dan tombol Google
-            Maps. Peta citra satelit buatan tim Geo-Digital Initiative diatur di menu Peta. Teks halaman dan kategori tetap di kode
-            situs.
+            Mengatur destinasi di halaman Pariwisata: peta citra drone tiap destinasi untuk tab utama Peta Citra Drone, serta titik, rute,
+            dan tombol Google Maps untuk tab Peta Navigasi. Teks halaman dan kategori tetap di kode situs.
           </p>
         </div>
         <div className="admin-actions">
@@ -74,6 +73,7 @@ export default function DestinationsList({
         <ol>
           <li>Tekan Tambah destinasi untuk membuka halaman editor destinasi.</li>
           <li>Isi nama, kategori, ringkasan, dan deskripsi cerita tempat itu.</li>
+          <li>Unggah peta citra drone destinasi (buatan tim Geo-Digital Initiative) pada bagian Peta citra drone.</li>
           <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis dari koordinat.</li>
           <li>Gunakan peta citra satelit di formulir sebagai acuan: klik peta untuk mengisi lintang dan bujur otomatis.</li>
           <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail di dalam destinasi.</li>

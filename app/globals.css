@@ -4262,7 +4262,7 @@ main + .site-footer {
   border-color: var(--red);
 }
 
-/* ---------- Peta pariwisata: rute dan citra satelit ---------- */
+/* ---------- Peta pariwisata: rute dan peta citra drone ---------- */
 .routes {
   margin-top: 18px;
 }
@@ -4343,13 +4343,13 @@ main + .site-footer {
   color: var(--red-ink);
 }
 
-.satelit-chips {
-  margin: 16px 0 0;
+.drone-chips {
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
-.satelit-map {
+.drone-map {
   margin: 16px 0 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -4357,34 +4357,57 @@ main + .site-footer {
   background: var(--white);
 }
 
-.satelit-map img {
+.drone-map .media-frame {
   display: block;
-  width: 100%;
-  height: auto;
   background: #0b0b0b;
 }
 
-.satelit-map figcaption {
+.drone-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.drone-map figcaption {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   padding: 16px 18px;
 }
 
-.satelit-map strong {
+.drone-cap-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.drone-cap-head strong {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 
-.satelit-map span {
+.drone-cat {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red-ink);
+}
+
+.drone-map figcaption p {
+  margin: 0;
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--muted);
 }
 
-.satelit-map em {
-  margin-top: 4px;
+.drone-map figcaption em {
+  margin-top: 2px;
   font-style: normal;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 9.5px;
@@ -4393,13 +4416,28 @@ main + .site-footer {
   color: var(--muted-2);
 }
 
-.satelit-fallback {
+.drone-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
   margin-top: 16px;
+  padding: 28px 22px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--white);
+  text-align: center;
 }
 
-.satelit-note {
-  margin-top: 10px;
-  font-size: 13px;
+.drone-empty strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.drone-empty p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
