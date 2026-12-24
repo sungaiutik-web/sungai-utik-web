@@ -245,10 +245,7 @@ export default function DestinationForm({
       <div className="admin-head">
         <div>
           <h1>{isNew ? "Tulis destinasi baru" : "Ubah destinasi"}</h1>
-          <p className="purpose">
-            Kelola destinasi seperti artikel: tulis isi cerita dengan editor berformat, lengkapi titik koordinat, lalu gambar titik, jalur,
-            dan legenda di peta wisata buatan tim Geo-Digital Initiative.
-          </p>
+          <p className="purpose">Tulis artikel destinasi, isi titik koordinat, lalu kelola titik dan jalur di peta wisata.</p>
         </div>
         <div className="admin-actions">
           <Link className="icon-btn" href="/admin/destinations">
@@ -263,19 +260,13 @@ export default function DestinationForm({
       <div className="guide">
         <h2>Cara mengisi</h2>
         <ol>
-          <li>Isi nama, kategori, ringkasan satu baris, lalu tulis isi artikel destinasi di editor berformat seperti menulis berita.</li>
-          <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis bila dikosongkan.</li>
-          <li>Unggah gambar peta wisata layout landscape rasio A4, lalu kelola titik di bagian Titik pada peta.</li>
-          <li>
-            Tekan Tambah titik lalu klik peta, seret titik untuk memindahkan, dan sunting label serta catatannya. Tekan Tambah jalur lalu
-            klik peta berurutan untuk membuat rute; klik titik yang ada untuk menyambung, lalu tekan Selesai.
-          </li>
-          <li>Tambah legenda sesuai peta asli, lengkapi informasi kunjungan dan foto dokumentasi, lalu Simpan destinasi.</li>
+          <li>Tulis nama, ringkasan, dan artikel destinasi seperti menulis berita.</li>
+          <li>Isi lintang, bujur, dan informasi kunjungan.</li>
+          <li>Unggah peta wisata A4, lalu kelola titik, jalur, dan legenda di atas peta.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
-          Nama: Rumah Betang. Kategori: Budaya. Ringkasan: Rumah panjang 216 meter yang menjadi jantung dusun. Titik: Rumah Betang di tengah
-          peta. Lintang: 0.9042. Bujur: 112.3724.
+          Rumah Betang · Budaya · 0.9042, 112.3724 · 3 titik · 2 jalur.
         </p>
       </div>
 
@@ -302,13 +293,13 @@ export default function DestinationForm({
             }}
             placeholder="Contoh: Rumah Betang"
           />
-          <span className="ed-help">Nama yang tampil di chip, kartu detail, dan peta.</span>
+          <span className="ed-help">Tampil di chip dan kartu destinasi.</span>
         </div>
         <div className="ed-grid-2">
           <div className="ed-field">
             <label htmlFor="dest-id">Kode unik</label>
             <input id="dest-id" type="text" value={id} onChange={(event) => setId(event.target.value)} placeholder="Contoh: rumah-betang" />
-            <span className="ed-help">Huruf kecil dengan tanda hubung. Harus unik dan tidak diubah setelah tersimpan.</span>
+            <span className="ed-help">Huruf kecil dan tanda hubung.</span>
           </div>
           <div className="ed-field">
             <label htmlFor="dest-category">Kategori</label>
@@ -319,7 +310,7 @@ export default function DestinationForm({
                 </option>
               ))}
             </select>
-            <span className="ed-help">Menentukan warna penanda dan pengelompokan destinasi.</span>
+            <span className="ed-help">Warna penanda dan kelompok destinasi.</span>
           </div>
         </div>
         <div className="ed-field">
@@ -331,12 +322,12 @@ export default function DestinationForm({
             onChange={(event) => setSummary(event.target.value)}
             placeholder="Contoh: Rumah panjang 216 meter yang menjadi jantung dusun."
           />
-          <span className="ed-help">Tampil di daftar destinasi dan pembuka panel informasi, maksimal 80 karakter.</span>
+          <span className="ed-help">Satu baris untuk daftar dan pembuka panel.</span>
         </div>
         <div className="ed-field">
           <span className="ed-label">Isi artikel destinasi</span>
           <RichEditor value={content} onChange={setContent} />
-          <span className="ed-help">Tulis cerita destinasi seperti artikel: sub-judul, daftar, kutipan, tabel, dan gambar. Tampil di panel Peta Wisata.</span>
+          <span className="ed-help">Tulis seperti artikel: sub-judul, daftar, kutipan, tabel, gambar.</span>
         </div>
       </div>
 
@@ -351,46 +342,46 @@ export default function DestinationForm({
           <div className="ed-field">
             <label htmlFor="dest-lat">Lintang</label>
             <input id="dest-lat" type="number" step={0.0001} value={lat} onChange={(event) => setLat(Number(event.target.value))} />
-            <span className="ed-help">Angka desimal dengan titik, contoh 0.9042. Salin angka pertama dari koordinat Google Maps.</span>
+            <span className="ed-help">Desimal dengan titik, contoh 0.9042.</span>
           </div>
           <div className="ed-field">
             <label htmlFor="dest-lng">Bujur</label>
             <input id="dest-lng" type="number" step={0.0001} value={lng} onChange={(event) => setLng(Number(event.target.value))} />
-            <span className="ed-help">Angka desimal dengan titik, contoh 112.3724. Salin angka kedua dari koordinat Google Maps.</span>
+            <span className="ed-help">Desimal dengan titik, contoh 112.3724.</span>
           </div>
         </div>
         <div className="ed-field">
           <label htmlFor="dest-gmaps">Tautan Google Maps (opsional)</label>
           <input id="dest-gmaps" type="text" value={gmapsUrl} onChange={(event) => setGmapsUrl(event.target.value)} placeholder={autoLink} />
-          <span className="ed-help">Kosongkan agar tombol Buka di Google Maps memakai tautan otomatis dari koordinat di atas.</span>
+          <span className="ed-help">Kosongkan untuk memakai tautan otomatis.</span>
         </div>
         <div className="ed-grid-2">
           <div className="ed-field">
             <label htmlFor="dest-duration">Durasi kunjungan</label>
             <input id="dest-duration" type="text" value={duration} onChange={(event) => setDuration(event.target.value)} placeholder="Contoh: 1 sampai 2 jam" />
-            <span className="ed-help">Perkiraan waktu yang dibutuhkan tamu.</span>
+            <span className="ed-help">Contoh: 1 sampai 2 jam.</span>
           </div>
           <div className="ed-field">
             <label htmlFor="dest-besttime">Waktu terbaik</label>
             <input id="dest-besttime" type="text" value={bestTime} onChange={(event) => setBestTime(event.target.value)} placeholder="Contoh: Pagi atau sore" />
-            <span className="ed-help">Waktu kunjungan yang disarankan.</span>
+            <span className="ed-help">Contoh: Pagi atau sore.</span>
           </div>
         </div>
         <div className="ed-field">
           <label htmlFor="dest-access">Akses</label>
           <textarea id="dest-access" rows={2} value={access} onChange={(event) => setAccess(event.target.value)} placeholder="Contoh: Berada di pusat dusun dan dapat dijangkau dengan berjalan kaki." />
-          <span className="ed-help">Cara menuju lokasi dari titik kedatangan tamu.</span>
+          <span className="ed-help">Cara menuju lokasi dari titik kedatangan.</span>
         </div>
         <div className="ed-grid-2">
           <div className="ed-field">
             <label htmlFor="dest-facilities">Fasilitas</label>
             <textarea id="dest-facilities" rows={4} value={facilitiesText} onChange={(event) => setFacilitiesText(event.target.value)} placeholder={"Pemandu warga\nToilet"} />
-            <span className="ed-help">Satu fasilitas per baris.</span>
+            <span className="ed-help">Satu per baris.</span>
           </div>
           <div className="ed-field">
             <label htmlFor="dest-tips">Tips untuk tamu</label>
             <textarea id="dest-tips" rows={4} value={tipsText} onChange={(event) => setTipsText(event.target.value)} placeholder={"Minta izin sebelum memotret penghuni.\nLepas alas kaki di bilik keluarga."} />
-            <span className="ed-help">Satu tips per baris.</span>
+            <span className="ed-help">Satu per baris.</span>
           </div>
         </div>
       </div>
@@ -398,7 +389,7 @@ export default function DestinationForm({
       <div className="card">
         <div className="card-head">
           <h2>Peta wisata</h2>
-          <span className="hint">Layout landscape rasio A4; titik, jalur, dan legenda digambar tipis di versi web</span>
+          <span className="hint">Layout A4 landscape; titik, jalur, dan legenda digambar tipis di versi web</span>
         </div>
 
         <div className="ed-field">
@@ -435,10 +426,7 @@ export default function DestinationForm({
               </button>
             ) : null}
           </div>
-          <span className="ed-help">
-            Unggah peta layout buatan tim Geo-Digital Initiative berformat landscape rasio A4. Biarkan kosong bila peta destinasi ini belum
-            tersedia.
-          </span>
+          <span className="ed-help">Peta layout A4 landscape dari tim Geo-Digital Initiative.</span>
         </div>
 
         {mapImage ? (
@@ -494,74 +482,62 @@ export default function DestinationForm({
         )}
 
         <div className="ed-subhead">
-          <h3>Manajemen titik</h3>
-          <span>Kelola tiap titik: tambah, seret di peta, ubah label dan catatan. Titik pertama menjadi titik utama yang tersorot.</span>
+          <h3>Titik peta</h3>
+          <span>Klik baris untuk menyorot di peta. Titik pertama menjadi titik utama.</span>
         </div>
         {mapPoints.length === 0 ? <p className="ed-help">Belum ada titik. Tekan Tambah titik lalu klik peta.</p> : null}
-        <div className="ed-list">
+        <div className="ed-rows">
           {mapPoints.map((point, index) => (
             <div
-              className={`ed-item${selectedPointId === point.id ? " is-active" : ""}`}
+              className={`ed-row${selectedPointId === point.id ? " is-active" : ""}`}
               key={point.id}
               onClick={() => setSelectedPointId(point.id)}
             >
-              <div className="ed-item-head">
-                <strong>
-                  Titik {index + 1} · {point.label.trim() || "Tanpa label"}
-                </strong>
-                <div className="ed-item-tools">
-                  <span className="ed-coord">
-                    {Math.round(point.x * 100)}% , {Math.round(point.y * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    className="icon-btn danger"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      removeMapPoint(point.id);
-                    }}
-                  >
-                    Hapus
-                  </button>
-                </div>
+              <span className="ed-row-num">{index + 1}</span>
+              <div className="ed-row-fields">
+                <input
+                  type="text"
+                  value={point.label}
+                  aria-label="Label titik"
+                  placeholder="Label titik"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, label: value } : item)));
+                  }}
+                  onClick={(event) => event.stopPropagation()}
+                />
+                <input
+                  type="text"
+                  value={point.note}
+                  aria-label="Catatan titik"
+                  placeholder="Catatan"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, note: value } : item)));
+                  }}
+                  onClick={(event) => event.stopPropagation()}
+                />
               </div>
-              <div className="ed-grid-2">
-                <div className="ed-field">
-                  <label htmlFor={`mp-label-${point.id}`}>Label titik</label>
-                  <input
-                    id={`mp-label-${point.id}`}
-                    type="text"
-                    value={point.label}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, label: value } : item)));
-                    }}
-                    placeholder="Contoh: Rumah Betang"
-                    onClick={(event) => event.stopPropagation()}
-                  />
-                </div>
-                <div className="ed-field">
-                  <label htmlFor={`mp-note-${point.id}`}>Catatan</label>
-                  <input
-                    id={`mp-note-${point.id}`}
-                    type="text"
-                    value={point.note}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setMapPoints((list) => list.map((item) => (item.id === point.id ? { ...item, note: value } : item)));
-                    }}
-                    placeholder="Contoh: Pusat kehidupan dusun"
-                    onClick={(event) => event.stopPropagation()}
-                  />
-                </div>
-              </div>
+              <span className="ed-coord">
+                {Math.round(point.x * 100)}%, {Math.round(point.y * 100)}%
+              </span>
+              <button
+                type="button"
+                className="icon-btn danger"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  removeMapPoint(point.id);
+                }}
+              >
+                Hapus
+              </button>
             </div>
           ))}
         </div>
 
         <div className="ed-subhead">
           <h3>Jalur dan rute</h3>
-          <span>Jalur yang digambar di sini menjadi rute di peta wisata.</span>
+          <span>Jalur menjadi rute di peta wisata.</span>
         </div>
         {mapRoutes.length === 0 ? <p className="ed-help">Belum ada jalur. Tekan Tambah jalur lalu klik peta untuk menggambar.</p> : null}
         <div className="ed-list">
@@ -569,7 +545,7 @@ export default function DestinationForm({
             const on = activeRouteId === route.id;
             return (
               <div
-                className={`ed-item${on ? " is-active" : ""}`}
+                className={`ed-item ed-item--compact${on ? " is-active" : ""}`}
                 key={route.id}
                 onClick={() => {
                   setActiveRouteId(route.id);
@@ -617,7 +593,7 @@ export default function DestinationForm({
                 </div>
                 <div className="ed-grid-2">
                   <div className="ed-field">
-                    <label htmlFor={`mr-name-${route.id}`}>Nama jalur</label>
+                    <label htmlFor={`mr-name-${route.id}`}>Nama</label>
                     <input
                       id={`mr-name-${route.id}`}
                       type="text"
@@ -631,7 +607,7 @@ export default function DestinationForm({
                     />
                   </div>
                   <div className="ed-field">
-                    <label htmlFor={`mr-kind-${route.id}`}>Jenis jalur</label>
+                    <label htmlFor={`mr-kind-${route.id}`}>Jenis</label>
                     <select
                       id={`mr-kind-${route.id}`}
                       value={route.kind}
@@ -648,7 +624,7 @@ export default function DestinationForm({
                   </div>
                 </div>
                 <div className="ed-field">
-                  <label htmlFor={`mr-note-${route.id}`}>Keterangan rute</label>
+                  <label htmlFor={`mr-note-${route.id}`}>Keterangan</label>
                   <input
                     id={`mr-note-${route.id}`}
                     type="text"
@@ -668,7 +644,7 @@ export default function DestinationForm({
 
         <div className="ed-subhead">
           <h3>Legenda peta</h3>
-          <span>Ikuti legenda pada peta asli. Ditampilkan kecil dan tipis di versi web.</span>
+          <span>Ikuti legenda peta asli.</span>
         </div>
         {mapLegend.length === 0 ? <p className="ed-help">Belum ada legenda.</p> : null}
         <div className="ed-list">
@@ -722,7 +698,7 @@ export default function DestinationForm({
       <div className="card">
         <div className="card-head">
           <h2>Dokumentasi lokasi</h2>
-          <span className="hint">Foto pertama tampil sebagai gambar utama di daftar destinasi</span>
+          <span className="hint">Foto pertama menjadi gambar utama di daftar destinasi</span>
         </div>
         <div className="ed-list">
           {images.map((shot, index) => (

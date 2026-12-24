@@ -3996,38 +3996,49 @@ main + .site-footer {
 
 /* ---------- Peta wisata: layout A4, titik, jalur, legenda ---------- */
 .wisata-chips {
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   border: 0;
 }
 
-.wisata-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  margin-top: 16px;
-}
-
 .wisata-panel {
-  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3vw, 36px);
+  margin-top: 16px;
+  padding: clamp(18px, 2.4vw, 28px);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--white);
 }
 
+.wisata-main,
+.wisata-side {
+  min-width: 0;
+}
+
+.wisata-side {
+  padding-left: clamp(18px, 2.4vw, 28px);
+  border-left: 1px solid var(--line);
+}
+
+.wisata-side .wisata-block:first-child {
+  margin-top: 0;
+}
+
 .wisata-head h3 {
   margin-top: 10px;
-  font-size: clamp(1.35rem, 2vw, 1.65rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: -0.035em;
 }
 
 .wisata-panel .info-grid {
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
 }
 
 .wisata-prose {
+  max-width: 72ch;
   margin-top: 14px;
   gap: 10px;
 }
@@ -4277,9 +4288,7 @@ main + .site-footer {
 }
 
 .wisata-mapcol {
-  position: sticky;
-  top: calc(var(--header-h) + 16px);
-  align-self: start;
+  width: 100%;
 }
 
 .wisata-empty {
@@ -4407,8 +4416,8 @@ main + .site-footer {
 
 .wmap-dot {
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: 1.5px solid #ffffff;
   border-radius: 50%;
   background: var(--ink);
@@ -4421,19 +4430,19 @@ main + .site-footer {
 }
 
 .wmap-point.is-on .wmap-dot {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   background: var(--red);
   box-shadow: 0 0 0 3px rgba(207, 10, 22, 0.25), 0 0 0 1px rgba(18, 18, 18, 0.3);
 }
 
 .wmap-label {
-  padding: 1px 6px;
+  padding: 1px 7px;
   border: 1px solid rgba(18, 18, 18, 0.12);
   border-radius: 999px;
   background: rgba(243, 242, 239, 0.82);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.04em;
   line-height: 1.4;
   color: #1b1b1e;
@@ -4456,12 +4465,12 @@ main + .site-footer {
   flex-wrap: wrap;
   gap: 3px 12px;
   max-width: calc(100% - 24px);
-  padding: 7px 10px;
+  padding: 8px 11px;
   border: 1px solid rgba(18, 18, 18, 0.14);
   border-radius: 8px;
   background: rgba(243, 242, 239, 0.86);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 8.5px;
+  font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #2a2a2a;
@@ -4528,19 +4537,26 @@ main + .site-footer {
 }
 
 @media (max-width: 960px) {
-  .wisata-layout {
+  .wisata-panel {
     grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
-  .wisata-mapcol {
-    position: static;
-    order: -1;
+  .wisata-side {
+    padding-left: 0;
+    padding-top: 20px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
 
 @media (max-width: 720px) {
   .wisata-panel {
     padding: 14px;
+  }
+
+  .wisata-chips {
+    margin-top: 12px;
   }
 
   .wmap-label {

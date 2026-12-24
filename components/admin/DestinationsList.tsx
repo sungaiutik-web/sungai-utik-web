@@ -54,8 +54,7 @@ export default function DestinationsList({
         <div>
           <h1>Destinasi pariwisata</h1>
           <p className="purpose">
-            Mengatur destinasi di halaman Pariwisata: artikel destinasi, titik koordinat, peta wisata layout A4 dengan titik, jalur, dan
-            legenda, serta dokumentasi lokasi. Teks halaman dan kategori tetap di kode situs.
+            Kelola destinasi halaman Pariwisata: artikel, titik koordinat, peta wisata, dan dokumentasi lokasi.
           </p>
         </div>
         <div className="admin-actions">
@@ -71,15 +70,13 @@ export default function DestinationsList({
       <div className="guide">
         <h2>Cara mengisi</h2>
         <ol>
-          <li>Tekan Tambah destinasi untuk membuka halaman editor destinasi.</li>
-          <li>Isi nama, kategori, ringkasan, lalu tulis isi artikel destinasi di editor berformat seperti berita.</li>
-          <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis dari koordinat.</li>
-          <li>Unggah peta wisata layout A4, lalu kelola titik, jalur, dan legenda langsung di atas peta.</li>
-          <li>Lengkapi durasi, akses, fasilitas, tips, dan foto dokumentasi lokasi.</li>
+          <li>Tekan Tambah destinasi, lalu tulis artikel dan titik koordinatnya.</li>
+          <li>Unggah peta wisata A4, lalu kelola titik, jalur, dan legenda di atas peta.</li>
+          <li>Lengkapi informasi kunjungan dan foto dokumentasi, lalu simpan.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
-          Nama: Rumah Betang. Kategori: Budaya. Lintang: 0.9042. Bujur: 112.3724.
+          Rumah Betang · Budaya · 0.9042, 112.3724 · 3 titik · 2 jalur.
         </p>
       </div>
 

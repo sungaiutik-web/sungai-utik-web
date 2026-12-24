@@ -1077,6 +1077,93 @@
   box-shadow: inset 3px 0 0 var(--red);
 }
 
+.ed-item--compact {
+  padding: 10px 12px;
+}
+
+.ed-item--compact .ed-item-head {
+  margin-bottom: 6px;
+}
+
+.ed-item--compact .ed-field {
+  margin-top: 8px;
+}
+
+.ed-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ed-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+}
+
+.ed-row:hover {
+  background: var(--paper);
+}
+
+.ed-row.is-active {
+  border-color: var(--red);
+  background: var(--paper);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.ed-row-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.ed-row-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.ed-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.ed-row input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(18, 18, 18, 0.08);
+}
+
+@media (max-width: 720px) {
+  .ed-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+  }
+
+  .ed-row-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ed-row .ed-coord {
+    display: none;
+  }
+}
+
 .ed-coord {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 9.5px;
@@ -1110,13 +1197,17 @@
 
 .legend-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px auto;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
+  gap: 8px;
   align-items: end;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--white);
+}
+
+.legend-row .ed-field {
+  margin-top: 0;
 }
 
 .map-editor {
