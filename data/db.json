@@ -138,15 +138,7 @@
   "tourism": {
     "eyebrow": "Pariwisata",
     "title": "Peta destinasi dan tata letak dusun.",
-    "lede": "Peta wisata menampilkan tata letak tiap destinasi beserta titik, jalur, legenda, dan dokumentasinya. Beralih ke tab Peta Navigasi untuk melihat rute perjalanan menuju dusun.",
-    "masterPlan": {
-      "title": "Peta Master Plan Dusun Sungai Utik",
-      "desc": "Gambaran tata letak kawasan: rumah betang sebagai pusat, hutan adat di sisi barat laut, sungai di sisi timur, dan titik fasilitas tamu di sekitar halaman betang.",
-      "image": "",
-      "lat": 0.9042,
-      "lng": 112.3722,
-      "zoom": 16
-    },
+    "lede": "Peta wisata menampilkan tata letak tiap destinasi beserta titik, jalur, legenda, artikel, dan dokumentasi lokasinya.",
     "categories": [
       {
         "id": "budaya",
@@ -173,7 +165,7 @@
         "lat": 0.9042,
         "lng": 112.3724,
         "summary": "Rumah panjang 216 meter yang menjadi jantung dusun.",
-        "description": "Rumah betang adalah pusat kehidupan Sungai Utik. Di serambi panjangnya warga berkumpul, di bilik-bilik keluarga kehidupan sehari-hari berjalan. Tamu dapat melihat struktur kayu rumah, mendengar cerita penghuni, dan memahami aturan adat yang menjaga rumah ini tetap utuh.",
+        "content": "<p>Rumah betang adalah pusat kehidupan Sungai Utik. Di serambi panjangnya warga berkumpul, di bilik-bilik keluarga kehidupan sehari-hari berjalan. Tamu dapat melihat struktur kayu rumah, mendengar cerita penghuni, dan memahami aturan adat yang menjaga rumah ini tetap utuh.</p>",
         "duration": "1 sampai 2 jam",
         "bestTime": "Pagi atau sore",
         "access": "Berada di pusat dusun dan dapat dijangkau dengan berjalan kaki dari titik parkir.",
@@ -198,20 +190,6 @@
           {
             "src": "/images/procession.webp",
             "caption": "Warga dengan pakaian adat."
-          }
-        ],
-        "subPoints": [
-          {
-            "name": "Serambi utama",
-            "lat": 0.90424,
-            "lng": 112.37252,
-            "note": "Ruang bersama untuk berkumpul dan menyambut tamu."
-          },
-          {
-            "name": "Bilik keluarga",
-            "lat": 0.90416,
-            "lng": 112.3721,
-            "note": "Ruang tinggal keluarga penghuni."
           }
         ],
         "gmapsUrl": "",
@@ -315,7 +293,7 @@
         "lat": 0.9105,
         "lng": 112.366,
         "summary": "9.500 hektar hutan yang dijaga dengan aturan adat.",
-        "description": "Hutan adat membentang di sisi barat laut dusun. Di sini warga belajar membaca tanda alam, menjaga mata air, dan mengatur pemanfaatan hasil hutan. Kunjungan masuk hutan selalu didampingi pemandu warga karena jalurnya mengikuti kebiasaan setempat.",
+        "content": "<p>Hutan adat membentang di sisi barat laut dusun. Di sini warga belajar membaca tanda alam, menjaga mata air, dan mengatur pemanfaatan hasil hutan. Kunjungan masuk hutan selalu didampingi pemandu warga karena jalurnya mengikuti kebiasaan setempat.</p>",
         "duration": "2 sampai 4 jam",
         "bestTime": "Pagi sampai tengah hari",
         "access": "Jalur setapak dari dusun, wajib bersama pemandu warga.",
@@ -335,20 +313,6 @@
           {
             "src": "/images/longhouse.webp",
             "caption": "Pohon besar di tepi kawasan."
-          }
-        ],
-        "subPoints": [
-          {
-            "name": "Batas hutan adat",
-            "lat": 0.9081,
-            "lng": 112.3688,
-            "note": "Titik masuk jalur dari dusun."
-          },
-          {
-            "name": "Mata air",
-            "lat": 0.912,
-            "lng": 112.3641,
-            "note": "Sumber air yang dijaga warga."
           }
         ],
         "gmapsUrl": "",
@@ -444,7 +408,7 @@
         "lat": 0.9051,
         "lng": 112.3729,
         "summary": "Sungai yang menjadi nama dusun dan nadi kehidupan warga.",
-        "description": "Sungai Utik dipakai warga untuk mandi, mencuci, dan menuju ladang. Di tepiannya tamu dapat melihat aktivitas harian warga dan, bila air memungkinkan, menaiki perahu bersama pemandu.",
+        "content": "<p>Sungai Utik dipakai warga untuk mandi, mencuci, dan menuju ladang. Di tepiannya tamu dapat melihat aktivitas harian warga dan, bila air memungkinkan, menaiki perahu bersama pemandu.</p>",
         "duration": "1 jam",
         "bestTime": "Pagi atau menjelang sore",
         "access": "Berjalan kaki dari rumah betang menuju tepian sungai.",
@@ -460,14 +424,6 @@
           {
             "src": "/images/river.webp",
             "caption": "Sungai Utik di hulu Kapuas."
-          }
-        ],
-        "subPoints": [
-          {
-            "name": "Tepian perahu",
-            "lat": 0.90488,
-            "lng": 112.3729,
-            "note": "Titik naik perahu bersama pemandu."
           }
         ],
         "gmapsUrl": "",
@@ -535,7 +491,7 @@
         "lat": 0.9043,
         "lng": 112.3712,
         "summary": "Kain tenun, tas, dan anyaman buatan perempuan dusun.",
-        "description": "Perempuan Sungai Utik membuat kain tenun, tas, dan anyaman dari bahan yang dikumpulkan di sekitar dusun. Tamu dapat melihat proses menenun, bertanya tentang makna motif, dan membeli hasil karya langsung dari pembuatnya.",
+        "content": "<p>Perempuan Sungai Utik membuat kain tenun, tas, dan anyaman dari bahan yang dikumpulkan di sekitar dusun. Tamu dapat melihat proses menenun, bertanya tentang makna motif, dan membeli hasil karya langsung dari pembuatnya.</p>",
         "duration": "45 menit sampai 1 jam",
         "bestTime": "Siang",
         "access": "Di sisi barat rumah betang, berjalan kaki dari halaman utama.",
@@ -557,7 +513,6 @@
             "caption": "Kegiatan budaya warga."
           }
         ],
-        "subPoints": [],
         "gmapsUrl": "",
         "mapPoints": [
           {
@@ -628,7 +583,7 @@
         "lat": 0.9039,
         "lng": 112.3729,
         "summary": "Memasak bersama warga dengan bahan dari kebun dan hutan.",
-        "description": "Tamu dapat ikut menyiapkan hidangan bersama keluarga betang. Bahan diambil dari kebun dan sungai, dimasak di atas api kayu dengan cara yang diajarkan turun-temurun. Sajian ditata untuk dinikmati bersama di serambi.",
+        "content": "<p>Tamu dapat ikut menyiapkan hidangan bersama keluarga betang. Bahan diambil dari kebun dan sungai, dimasak di atas api kayu dengan cara yang diajarkan turun-temurun. Sajian ditata untuk dinikmati bersama di serambi.</p>",
         "duration": "2 jam",
         "bestTime": "Siang menjelang makan siang",
         "access": "Di area dapur bersama rumah betang.",
@@ -650,7 +605,6 @@
             "caption": "Sajian dari bahan lokal."
           }
         ],
-        "subPoints": [],
         "gmapsUrl": "",
         "mapPoints": [
           {
@@ -744,7 +698,7 @@
         "lat": 0.9034,
         "lng": 112.3736,
         "summary": "Menginap bersama keluarga di rumah dusun.",
-        "description": "Penginapan disediakan keluarga warga di sekitar rumah betang. Fasilitas sederhana, suasana rumah, dan interaksi langsung dengan tuan rumah. Ketersediaan dan biaya dikonfirmasi oleh Pokdarwis sebelum kedatangan.",
+        "content": "<p>Penginapan disediakan keluarga warga di sekitar rumah betang. Fasilitas sederhana, suasana rumah, dan interaksi langsung dengan tuan rumah. Ketersediaan dan biaya dikonfirmasi oleh Pokdarwis sebelum kedatangan.</p>",
         "duration": "Semalam",
         "bestTime": "Sesuai jadwal kunjungan",
         "access": "Beberapa menit berjalan kaki dari rumah betang.",
@@ -763,7 +717,6 @@
             "caption": "Kebersamaan warga di rumah betang."
           }
         ],
-        "subPoints": [],
         "gmapsUrl": "",
         "mapPoints": [
           {
@@ -829,7 +782,7 @@
         "lat": 0.9049,
         "lng": 112.3716,
         "summary": "Tempat pertemuan, arahan tamu, dan pertunjukan kecil.",
-        "description": "Balai pertemuan dipakai untuk menyambut rombongan, memberi arahan kunjungan, dan menampilkan pertunjukan budaya skala kecil. Di sini tamu menerima penjelasan awal tentang adat dan aturan selama berada di dusun.",
+        "content": "<p>Balai pertemuan dipakai untuk menyambut rombongan, memberi arahan kunjungan, dan menampilkan pertunjukan budaya skala kecil. Di sini tamu menerima penjelasan awal tentang adat dan aturan selama berada di dusun.</p>",
         "duration": "30 menit",
         "bestTime": "Saat kedatangan rombongan",
         "access": "Di sebelah utara halaman betang.",
@@ -851,7 +804,6 @@
             "caption": "Suasana malam di halaman betang."
           }
         ],
-        "subPoints": [],
         "gmapsUrl": "",
         "mapPoints": [
           {
@@ -905,64 +857,6 @@
           }
         ],
         "mapImage": "/maps/balai-pertemuan.webp"
-      }
-    ],
-    "routes": [
-      {
-        "id": "putussibau",
-        "name": "Dari Putussibau",
-        "duration": "sekitar 1 jam",
-        "desc": "Jalan darat dari Putussibau ke arah timur menuju Dusun Sungai Utik. Kondisi jalan mengikuti musim.",
-        "points": [
-          [
-            0.8421,
-            112.3235
-          ],
-          [
-            0.8576,
-            112.3392
-          ],
-          [
-            0.8782,
-            112.3541
-          ],
-          [
-            0.8954,
-            112.3625
-          ],
-          [
-            0.9042,
-            112.3724
-          ]
-        ]
-      },
-      {
-        "id": "badau",
-        "name": "Dari PLBN Badau",
-        "duration": "sekitar 3 jam",
-        "desc": "Rute dari perbatasan Badau melewati jalan kabupaten menuju hulu Kapuas lalu ke Dusun Sungai Utik.",
-        "points": [
-          [
-            0.9892,
-            112.0854
-          ],
-          [
-            0.9681,
-            112.1452
-          ],
-          [
-            0.9413,
-            112.2237
-          ],
-          [
-            0.9187,
-            112.3012
-          ],
-          [
-            0.9042,
-            112.3724
-          ]
-        ]
       }
     ]
   },

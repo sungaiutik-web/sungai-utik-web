@@ -54,9 +54,8 @@ export default function DestinationsList({
         <div>
           <h1>Destinasi pariwisata</h1>
           <p className="purpose">
-            Mengatur destinasi di halaman Pariwisata: peta wisata layout A4 beserta titik, jalur, legenda, informasi, dan dokumentasi untuk
-            tab utama Peta Wisata, serta titik, rute, dan tombol Google Maps untuk tab Peta Navigasi. Teks halaman dan kategori tetap di
-            kode situs.
+            Mengatur destinasi di halaman Pariwisata: artikel destinasi, titik koordinat, peta wisata layout A4 dengan titik, jalur, dan
+            legenda, serta dokumentasi lokasi. Teks halaman dan kategori tetap di kode situs.
           </p>
         </div>
         <div className="admin-actions">
@@ -73,11 +72,10 @@ export default function DestinationsList({
         <h2>Cara mengisi</h2>
         <ol>
           <li>Tekan Tambah destinasi untuk membuka halaman editor destinasi.</li>
-          <li>Isi nama, kategori, ringkasan, dan deskripsi cerita tempat itu.</li>
-          <li>Unggah peta wisata layout A4 landscape, lalu gambar titik dan jalur di atas peta serta isi legendanya.</li>
+          <li>Isi nama, kategori, ringkasan, lalu tulis isi artikel destinasi di editor berformat seperti berita.</li>
           <li>Isi lintang dan bujur dengan titik desimal, contohnya 0.9042. Tautan Google Maps terisi otomatis dari koordinat.</li>
-          <li>Gunakan peta citra satelit di formulir sebagai acuan: klik peta untuk mengisi lintang dan bujur otomatis.</li>
-          <li>Lengkapi durasi, akses, fasilitas, tips, foto dokumentasi, dan titik detail di dalam destinasi.</li>
+          <li>Unggah peta wisata layout A4, lalu kelola titik, jalur, dan legenda langsung di atas peta.</li>
+          <li>Lengkapi durasi, akses, fasilitas, tips, dan foto dokumentasi lokasi.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
@@ -115,7 +113,8 @@ export default function DestinationsList({
                 <div>
                   <h3>{dest.name}</h3>
                   <p className="meta">
-                    <b>{label(dest.category)}</b> · {dest.lat.toFixed(4)}, {dest.lng.toFixed(4)}
+                    <b>{label(dest.category)}</b> · {dest.lat.toFixed(4)}, {dest.lng.toFixed(4)} · {dest.mapPoints.length} titik ·{" "}
+                    {dest.mapRoutes.length} jalur
                   </p>
                 </div>
                 <div className="row-tools">

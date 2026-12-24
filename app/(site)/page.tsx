@@ -101,7 +101,7 @@ export default async function HomePage() {
               Buka peta destinasi
             </Link>
             <span className="preview-note">
-              {db.tourism.destinations.length} destinasi, peta interaktif, dan peta master plan
+              {db.tourism.destinations.length} destinasi dengan peta wisata, artikel, dan dokumentasi lokasi
             </span>
           </div>
         </div>

@@ -39,8 +39,6 @@ export type OrganizationContent = {
   groups: OrgGroup[];
 };
 
-export type SubPoint = { name: string; lat: number; lng: number; note: string };
-
 export type LayoutPoint = { id: string; label: string; note: string; x: number; y: number };
 
 export type LayoutRouteKind = "jalan" | "jalur" | "sungai";
@@ -64,14 +62,13 @@ export type Destination = {
   lat: number;
   lng: number;
   summary: string;
-  description: string;
+  content: string;
   duration: string;
   bestTime: string;
   access: string;
   facilities: string[];
   tips: string[];
   images: GalleryImage[];
-  subPoints: SubPoint[];
   gmapsUrl: string;
   mapImage: string;
   mapPoints: LayoutPoint[];
@@ -79,28 +76,11 @@ export type Destination = {
   mapLegend: LayoutLegendItem[];
 };
 
-export type Route = {
-  id: string;
-  name: string;
-  duration: string;
-  desc: string;
-  points: [number, number][];
-};
-
 export type TourismContent = {
   eyebrow: string;
   title: string;
   lede: string;
-  masterPlan: {
-    title: string;
-    desc: string;
-    image: string;
-    lat: number;
-    lng: number;
-    zoom: number;
-  };
   categories: { id: string; label: string }[];
-  routes: Route[];
   destinations: Destination[];
 };
 

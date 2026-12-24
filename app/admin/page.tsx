@@ -32,15 +32,15 @@ export default async function AdminDashboard() {
       <div className="guide">
         <h2>Cara kerja admin</h2>
         <ol>
-          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk titik peta dan peta wisata, atau Pesan Masuk untuk pesan tamu.</li>
+          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk artikel destinasi dan peta wisata, atau Pesan Masuk untuk pesan tamu.</li>
           <li>Baca kotak Cara mengisi di bagian atas setiap halaman. Isinya menjelaskan fungsi kolom dan contoh pengisian.</li>
           <li>Ubah isian, lalu tekan Simpan perubahan. Tombol Lihat di halaman membuka bagian itu di situs.</li>
           <li>Periksa kembali hasilnya di situs. Jika ada salah, kembali ke admin dan sunting lagi.</li>
         </ol>
         <p className="example">
           <strong>Contoh alur: </strong>
-          menambah destinasi baru, pilih Destinasi, buka daftar destinasi, tekan Tambah destinasi, isi nama dan koordinat, unggah peta
-          wisata dan foto, gambar titik serta jalurnya, lalu Simpan perubahan.
+          menambah destinasi baru, pilih Destinasi, buka daftar destinasi, tekan Tambah destinasi, tulis artikel dan titik koordinat, unggah
+          peta wisata dan foto, kelola titik serta jalurnya, lalu Simpan destinasi.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export default async function AdminDashboard() {
         </Link>
         <Link className="menu-card" href="/admin/destinations">
           <strong>Destinasi pariwisata</strong>
-          <span>Peta wisata layout A4 dengan titik, jalur, legenda, dokumentasi, fasilitas, dan tips tiap destinasi.</span>
+          <span>Artikel destinasi seperti berita, titik koordinat, peta wisata dengan titik, jalur, legenda, dan dokumentasi lokasi.</span>
           <em>{db.tourism.destinations.length} destinasi</em>
         </Link>
         <Link className="menu-card" href="/admin/pesan">

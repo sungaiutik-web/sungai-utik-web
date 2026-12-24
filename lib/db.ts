@@ -29,14 +29,13 @@ type DestRow = {
   lat: number;
   lng: number;
   summary: string;
-  description: string;
+  content: string;
   duration: string;
   best_time: string;
   access: string;
   facilities: string[] | null;
   tips: string[] | null;
   images: Destination["images"] | null;
-  sub_points: Destination["subPoints"] | null;
   gmaps_url: string;
   map_image: string;
   map_points: Destination["mapPoints"] | null;
@@ -68,14 +67,13 @@ function mapDestination(row: DestRow): Destination {
     lat: Number(row.lat),
     lng: Number(row.lng),
     summary: row.summary ?? "",
-    description: row.description ?? "",
+    content: row.content ?? "",
     duration: row.duration ?? "",
     bestTime: row.best_time ?? "",
     access: row.access ?? "",
     facilities: row.facilities ?? [],
     tips: row.tips ?? [],
     images: row.images ?? [],
-    subPoints: row.sub_points ?? [],
     gmapsUrl: row.gmaps_url ?? "",
     mapImage: row.map_image ?? "",
     mapPoints: row.map_points ?? [],
@@ -169,14 +167,13 @@ export async function saveDestinations(list: Destination[]): Promise<void> {
     lat: Number(dest.lat) || 0,
     lng: Number(dest.lng) || 0,
     summary: dest.summary ?? "",
-    description: dest.description ?? "",
+    content: cleanHtml(dest.content ?? ""),
     duration: dest.duration ?? "",
     best_time: dest.bestTime ?? "",
     access: dest.access ?? "",
     facilities: dest.facilities ?? [],
     tips: dest.tips ?? [],
     images: dest.images ?? [],
-    sub_points: dest.subPoints ?? [],
     gmaps_url: dest.gmapsUrl ?? "",
     map_image: dest.mapImage ?? "",
     map_points: dest.mapPoints ?? [],
