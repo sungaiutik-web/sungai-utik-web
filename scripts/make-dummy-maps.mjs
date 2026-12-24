@@ -7,6 +7,12 @@ const db = JSON.parse(fs.readFileSync(path.join(root, "data", "db.json"), "utf8"
 const outDir = path.join(root, "public", "maps");
 fs.mkdirSync(outDir, { recursive: true });
 
+// Kanvas kerja A4 landscape (rasio 297:210); dirender 1.5x untuk tajam saat zoom.
+const W = 1584;
+const H = 1120;
+const OUT_W = 2376;
+const OUT_H = 1680;
+
 function hash(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i += 1) {
@@ -31,15 +37,12 @@ function esc(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function buildSvg(dest) {
-  const rand = rng(hash(dest.id));
+function baseMap(seed) {
+  const rand = rng(seed);
   const r = (min, max) => min + rand() * (max - min);
-  const W = 1600;
-  const H = 1131;
-
   const greens = ["#3d5738", "#48653f", "#53724a", "#5c7c50", "#364e32", "#65865a"];
   const canopies = [];
-  for (let i = 0; i < 220; i += 1) {
+  for (let i = 0; i < 230; i += 1) {
     const x = r(0, W);
     const y = r(0, H);
     const rad = r(26, 96);
@@ -47,30 +50,24 @@ function buildSvg(dest) {
       `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(0)}" fill="${greens[Math.floor(rand() * greens.length)]}" opacity="${r(0.35, 0.75).toFixed(2)}"/>`
     );
   }
-
   const lights = [];
-  for (let i = 0; i < 26; i += 1) {
-    const x = r(180, W - 160);
-    const y = r(160, H - 140);
+  for (let i = 0; i < 28; i += 1) {
+    const x = r(120, W - 120);
+    const y = r(120, H - 120);
     lights.push(
       `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r(40, 130).toFixed(0)}" ry="${r(24, 80).toFixed(0)}" fill="#8f9c73" opacity="${r(0.14, 0.34).toFixed(2)}"/>`
     );
   }
-
-  const riverX = r(1240, 1420);
+  const riverX = r(1250, 1390);
   const river = `M ${riverX.toFixed(0)} -40 C ${(riverX - 120).toFixed(0)} 240, ${(riverX - 240).toFixed(0)} 470, ${(riverX - 150).toFixed(0)} 720 S ${(riverX - 320).toFixed(0)} 1040, ${(riverX - 380).toFixed(0)} 1160`;
-
-  const roadY = r(560, 660);
-  const road = `M -40 ${(roadY + 40).toFixed(0)} C 300 ${(roadY - 120).toFixed(0)}, 520 ${(roadY + 60).toFixed(0)}, 760 ${(roadY - 10).toFixed(0)} S 1160 ${(roadY + 30).toFixed(0)}, 1320 ${(roadY + 170).toFixed(0)}`;
-
+  const roadY = r(560, 650);
+  const road = `M -40 ${(roadY + 40).toFixed(0)} C 300 ${(roadY - 110).toFixed(0)}, 520 ${(roadY + 60).toFixed(0)}, 760 ${(roadY - 10).toFixed(0)} S 1160 ${(roadY + 30).toFixed(0)}, 1320 ${(roadY + 150).toFixed(0)}`;
   const cx = 860;
-  const cy = 600;
+  const cy = 595;
 
   const houses = [];
   const roofColors = ["#7a5140", "#8a6248", "#6c5545", "#947059", "#5f4a3f"];
-  houses.push(
-    `<g opacity="0.35"><rect x="${cx - 170}" y="${cy - 34}" width="330" height="62" rx="8" fill="#121212"/></g>`
-  );
+  houses.push(`<g opacity="0.35"><rect x="${cx - 170}" y="${cy - 34}" width="330" height="62" rx="8" fill="#121212"/></g>`);
   houses.push(
     `<rect x="${cx - 180}" y="${cy - 46}" width="330" height="62" rx="7" fill="#7a5140" stroke="#4d3227" stroke-width="3"/>` +
       `<line x1="${cx - 160}" y1="${cy - 30}" x2="${cx + 130}" y2="${cy - 30}" stroke="#a9755d" stroke-width="5" opacity="0.8"/>` +
@@ -91,11 +88,10 @@ function buildSvg(dest) {
         `</g>`
     );
   }
-
   const plots = [];
   for (let i = 0; i < 7; i += 1) {
-    const x = r(240, 620);
-    const y = r(200, 900);
+    const x = r(220, 600);
+    const y = r(180, 880);
     const w = r(60, 120);
     const h = r(35, 70);
     plots.push(
@@ -106,25 +102,13 @@ function buildSvg(dest) {
     );
   }
 
-  const categoryLabel = db.tourism.categories.find((cat) => cat.id === dest.category)?.label ?? dest.category;
-  const name = esc(dest.name);
-  const headerW = Math.max(430, Math.min(760, name.length * 19 + 90));
-  const coord = `${Number(dest.lat).toFixed(4)}° LU · ${Number(dest.lng).toFixed(4)}° BT`;
-
-  const grid = [];
-  for (let x = 100; x < W; x += 100) grid.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ffffff" stroke-width="1" opacity="0.05"/>`);
-  for (let y = 100; y < H; y += 100) grid.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#ffffff" stroke-width="1" opacity="0.05"/>`);
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  return `
   <defs>
     <linearGradient id="terrain" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#5a7350"/>
       <stop offset="0.5" stop-color="#465e40"/>
       <stop offset="1" stop-color="#3a5136"/>
     </linearGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#000000" flood-opacity="0.35"/>
-    </filter>
     <filter id="grain">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
@@ -140,45 +124,66 @@ function buildSvg(dest) {
   <path d="${river}" fill="none" stroke="#5c7882" stroke-width="96" stroke-linecap="round"/>
   <path d="${river}" fill="none" stroke="#7fa0aa" stroke-width="52" stroke-linecap="round" opacity="0.8"/>
   <path d="${river}" fill="none" stroke="#c9dde2" stroke-width="10" stroke-dasharray="34 46" opacity="0.4"/>
-  <text x="${riverX - 195}" y="470" font-family="Consolas, monospace" font-size="21" letter-spacing="4" fill="#eef5f6" opacity="0.85" transform="rotate(78 ${riverX - 195} 470)">SUNGAI UTIK</text>
   ${plots.join("\n  ")}
   <path d="${road}" fill="none" stroke="#7a6a4e" stroke-width="34" stroke-linecap="round" opacity="0.55"/>
   <path d="${road}" fill="none" stroke="#cbb994" stroke-width="24" stroke-linecap="round"/>
   <path d="${road}" fill="none" stroke="#efe6d2" stroke-width="3" stroke-dasharray="18 16" opacity="0.9"/>
-  ${houses.join("\n  ")}
-  ${grid.join("\n  ")}
-  <g transform="translate(1518 122)">
+  ${houses.join("\n  ")}`;
+}
+
+function svgDoc(body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${OUT_W}" height="${OUT_H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
+}
+
+function sheet(seed, title, subtitle) {
+  const body = baseMap(seed);
+  const cx = 860;
+  const cy = 595;
+  return svgDoc(`
+  ${body}
+  <polygon points="520,430 800,350 1120,420 1080,760 760,820 470,700" fill="#cf0a16" opacity="0.16" stroke="#ffffff" stroke-width="4"/>
+  <polyline points="180,650 420,610 620,620 860,595" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+  <polyline points="180,650 420,610 620,620 860,595" fill="none" stroke="#121212" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 10"/>
+  <circle cx="${cx - 130}" cy="${cy - 95}" r="14" fill="#cf0a16" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="${cx + 170}" cy="${cy - 40}" r="14" fill="#cf0a16" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="${cx}" cy="${cy}" r="14" fill="#121212" stroke="#ffffff" stroke-width="5"/>
+  <g>
+    <rect x="48" y="48" width="540" height="122" rx="16" fill="#f3f2ef" opacity="0.95"/>
+    <text x="74" y="84" font-family="Consolas, monospace" font-size="14" letter-spacing="3" fill="#a10610">CONTOH OUTPUT PETA</text>
+    <text x="74" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#121212">${esc(title)}</text>
+    <text x="74" y="152" font-family="Consolas, monospace" font-size="14" fill="#5a5a56">${esc(subtitle)}</text>
+  </g>
+  <g transform="translate(${W - 122} 136)">
     <circle r="34" fill="#f3f2ef" opacity="0.94"/>
     <path d="M0 -22 L12 14 L0 7 L-12 14 Z" fill="#121212"/>
-    <text y="-36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#f3f2ef">U</text>
-  </g>
-  <g filter="url(#soft)">
-    <rect x="40" y="40" width="${headerW.toFixed(0)}" height="126" rx="18" fill="#f3f2ef" opacity="0.95"/>
-    <text x="66" y="76" font-family="Consolas, monospace" font-size="14" letter-spacing="3" fill="#a10610">PETA WISATA · DUMMY</text>
-    <text x="66" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.5" fill="#121212">${name}</text>
-    <text x="66" y="146" font-family="Consolas, monospace" font-size="14.5" fill="#5a5a56">${categoryLabel.toUpperCase()} · ${coord}</text>
   </g>
   <g>
-    <rect x="${W - 178}" y="40" width="138" height="42" rx="21" fill="#cf0a16"/>
-    <text x="${W - 109}" y="68" text-anchor="middle" font-family="Consolas, monospace" font-size="16" font-weight="700" letter-spacing="2" fill="#ffffff">DUMMY</text>
+    <rect x="48" y="${H - 76}" width="560" height="34" rx="10" fill="#f3f2ef" opacity="0.92"/>
+    <text x="68" y="${H - 53}" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#121212">Tim Geo-Digital Initiative ARUTALA 2027 · Peta contoh</text>
   </g>
-  <g transform="translate(${W - 300} ${H - 78})">
-    <rect x="0" y="0" width="250" height="40" rx="10" fill="#121212" opacity="0.55"/>
-    <line x1="24" y1="22" x2="150" y2="22" stroke="#f3f2ef" stroke-width="4"/>
-    <line x1="24" y1="13" x2="24" y2="31" stroke="#f3f2ef" stroke-width="4"/>
-    <line x1="150" y1="13" x2="150" y2="31" stroke="#f3f2ef" stroke-width="4"/>
-    <text x="168" y="28" font-family="Consolas, monospace" font-size="15" fill="#f3f2ef">0 — 50 m</text>
-  </g>
-</svg>`;
+  <g transform="translate(${W - 280} ${H - 76})">
+    <rect x="0" y="0" width="220" height="34" rx="9" fill="#121212" opacity="0.55"/>
+    <line x1="20" y1="19" x2="130" y2="19" stroke="#f3f2ef" stroke-width="4"/>
+    <line x1="20" y1="11" x2="20" y2="27" stroke="#f3f2ef" stroke-width="4"/>
+    <line x1="130" y1="11" x2="130" y2="27" stroke="#f3f2ef" stroke-width="4"/>
+    <text x="146" y="24" font-family="Consolas, monospace" font-size="13" fill="#f3f2ef">0 — 50 m</text>
+  </g>`);
 }
 
-const results = [];
-for (let i = 0; i < db.tourism.destinations.length; i += 1) {
-  const dest = db.tourism.destinations[i];
-  const svg = buildSvg(dest);
+for (const dest of db.tourism.destinations) {
+  const svg = svgDoc(baseMap(hash(dest.id)));
   const file = path.join(outDir, `${dest.id}.webp`);
   await sharp(Buffer.from(svg)).webp({ quality: 82 }).toFile(file);
-  results.push({ id: dest.id, file, size: fs.statSync(file).size });
 }
 
-console.log(JSON.stringify(results, null, 2));
+const sheets = [
+  { file: "galeri-1.webp", seed: "galeri-peta-wisata", title: "Peta Wisata Dusun", subtitle: "PETA TEMATIK · SKALA 1:2.000" },
+  { file: "galeri-2.webp", seed: "galeri-kawasan-hutan", title: "Peta Kawasan Hutan Adat", subtitle: "PETA KAWASAN · SKALA 1:5.000" },
+  { file: "galeri-3.webp", seed: "galeri-akses-sungai", title: "Peta Akses dan Sungai", subtitle: "PETA TEMATIK · SKALA 1:3.000" },
+];
+for (const item of sheets) {
+  const svg = sheet(hash(item.seed), item.title, item.subtitle);
+  await sharp(Buffer.from(svg)).webp({ quality: 84 }).toFile(path.join(outDir, item.file));
+}
+
+console.log("dummy basemaps + gallery generated", { W: OUT_W, H: OUT_H });

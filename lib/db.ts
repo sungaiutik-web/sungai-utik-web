@@ -3,7 +3,7 @@ import path from "path";
 import seedData from "@/data/db.json";
 import { cleanHtml } from "./sanitize";
 import { createSupabaseServer, supabaseConfigured } from "./supabase/server";
-import type { Database, Destination, Message, NewsItem } from "./types";
+import type { Database, Destination, MapGalleryItem, Message, NewsItem } from "./types";
 
 const DIR = path.join(process.cwd(), "data");
 const FILE = path.join(DIR, "db.json");
@@ -12,10 +12,11 @@ function readJson(): Database {
   return JSON.parse(fs.readFileSync(FILE, "utf8")) as Database;
 }
 
-function writeJson(section: "news" | "destinations" | "messages", value: unknown) {
+function writeJson(section: "news" | "destinations" | "gallery" | "messages", value: unknown) {
   const db = readJson();
   if (section === "news") db.news.items = value as NewsItem[];
   else if (section === "destinations") db.tourism.destinations = value as Destination[];
+  else if (section === "gallery") db.mapGallery = value as MapGalleryItem[];
   else db.messages = value as Message[];
   const tmp = path.join(DIR, `db.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
@@ -40,8 +41,11 @@ type DestRow = {
   map_image: string;
   map_points: Destination["mapPoints"] | null;
   map_routes: Destination["mapRoutes"] | null;
+  map_polygons: Destination["mapPolygons"] | null;
   map_legend: Destination["mapLegend"] | null;
 };
+
+type GalleryRow = { id: string; title: string; category: string; description: string; image: string };
 
 type NewsRow = {
   id: string;
@@ -78,7 +82,18 @@ function mapDestination(row: DestRow): Destination {
     mapImage: row.map_image ?? "",
     mapPoints: row.map_points ?? [],
     mapRoutes: row.map_routes ?? [],
+    mapPolygons: row.map_polygons ?? [],
     mapLegend: row.map_legend ?? [],
+  };
+}
+
+function mapGallery(row: GalleryRow): MapGalleryItem {
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category ?? "",
+    description: row.description ?? "",
+    image: row.image ?? "",
   };
 }
 
@@ -106,9 +121,10 @@ function mapMessage(row: MessageRow): Message {
 export async function getDb(): Promise<Database> {
   if (!supabaseConfigured) return readJson();
   const supabase = await createSupabaseServer();
-  const [destRes, newsRes, msgRes] = await Promise.all([
+  const [destRes, newsRes, galleryRes, msgRes] = await Promise.all([
     supabase.from("destinations").select("*").order("sort", { ascending: true }),
     supabase.from("news").select("*").order("sort", { ascending: true }),
+    supabase.from("map_gallery").select("id, title, category, description, image").order("sort", { ascending: true }),
     supabase.from("messages").select("id, name, contact, body, created_at").order("created_at", { ascending: false }),
   ]);
   if (destRes.error) throw new Error(`Gagal membaca destinasi: ${destRes.error.message}`);
@@ -117,6 +133,7 @@ export async function getDb(): Promise<Database> {
   const base = JSON.parse(JSON.stringify(seedData)) as Database;
   base.tourism.destinations = (destRes.data as DestRow[]).map(mapDestination);
   base.news.items = (newsRes.data as NewsRow[]).map(mapNews);
+  base.mapGallery = galleryRes.error ? [] : ((galleryRes.data as GalleryRow[]) ?? []).map(mapGallery);
   base.messages = msgRes.error ? [] : ((msgRes.data as MessageRow[]) ?? []).map(mapMessage);
   return base;
 }
@@ -178,6 +195,7 @@ export async function saveDestinations(list: Destination[]): Promise<void> {
     map_image: dest.mapImage ?? "",
     map_points: dest.mapPoints ?? [],
     map_routes: dest.mapRoutes ?? [],
+    map_polygons: dest.mapPolygons ?? [],
     map_legend: dest.mapLegend ?? [],
     sort: index,
     updated_at: new Date().toISOString(),
@@ -225,4 +243,31 @@ export async function addMessage(input: { id: string; name: string; contact: str
     .single();
   if (error) throw new Error(`Gagal menyimpan pesan: ${error.message}`);
   return mapMessage(data as MessageRow);
+}
+
+export async function saveGallery(list: MapGalleryItem[]): Promise<void> {
+  if (!supabaseConfigured) {
+    writeJson("gallery", list);
+    return;
+  }
+  const supabase = await createSupabaseServer();
+  const rows = list.map((item, index) => ({
+    id: item.id,
+    title: item.title,
+    category: item.category ?? "",
+    description: item.description ?? "",
+    image: item.image ?? "",
+    sort: index,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length > 0) {
+    const { error } = await supabase.from("map_gallery").upsert(rows, { onConflict: "id" });
+    if (error) throw new Error(`Gagal menyimpan galeri peta: ${error.message}`);
+  }
+  const ids = rows.map((row) => row.id);
+  const del = supabase.from("map_gallery").delete();
+  const { error: delError } = ids.length
+    ? await del.not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`)
+    : await del.neq("id", "");
+  if (delError) throw new Error(`Gagal menghapus galeri peta: ${delError.message}`);
 }

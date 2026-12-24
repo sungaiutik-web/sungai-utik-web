@@ -1237,8 +1237,63 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
   background: #0b0b0b;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
+}
+
+.map-editor-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.map-editor-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.map-editor-canvas.is-panning .map-editor-svg {
+  cursor: grabbing;
+}
+
+.map-editor-zoom {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(18, 18, 18, 0.16);
+  border-radius: 8px;
+  background: rgba(243, 242, 239, 0.94);
+}
+
+.map-editor-zoom button {
+  width: 38px;
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid rgba(18, 18, 18, 0.12);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--t) var(--ease), color var(--t) var(--ease);
+}
+
+.map-editor-zoom button:last-child {
+  border-bottom: 0;
+  font-size: 8.5px;
+}
+
+.map-editor-zoom button:hover {
+  background: var(--ink);
+  color: #ffffff;
 }
 
 .map-editor-img {
@@ -1321,6 +1376,63 @@
 
 .map-editor-route-group.is-on .map-editor-route-line {
   stroke-width: 3.5px;
+}
+
+.map-editor-poly-fill {
+  fill: rgba(27, 27, 30, 0.16);
+  pointer-events: none;
+}
+
+.map-editor-poly-group.is-on .map-editor-poly-fill {
+  fill: rgba(207, 10, 22, 0.18);
+}
+
+.map-editor-poly-casing {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 6px;
+  pointer-events: none;
+}
+
+.map-editor-poly-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 5;
+  pointer-events: none;
+}
+
+.map-editor-poly-group.is-on .map-editor-poly-casing {
+  stroke-width: 8px;
+}
+
+.map-editor-poly-group.is-on .map-editor-poly-line {
+  stroke: var(--red);
+  stroke-width: 3.5px;
+  stroke-dasharray: none;
+}
+
+.map-editor-poly-hit {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.gallery-cover {
+  max-width: 560px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #0b0b0b;
+}
+
+.gallery-cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 297 / 210;
+  object-fit: cover;
 }
 
 .map-editor-route-hit {

@@ -10,6 +10,7 @@ import type {
   LayoutLegendItem,
   LayoutLegendKind,
   LayoutPoint,
+  LayoutPolygon,
   LayoutRoute,
   LayoutRouteKind,
 } from "@/lib/types";
@@ -70,9 +71,11 @@ export default function DestinationForm({
   const [uploadingMap, setUploadingMap] = useState(false);
   const [mapPoints, setMapPoints] = useState<LayoutPoint[]>(initial?.mapPoints ?? []);
   const [mapRoutes, setMapRoutes] = useState<LayoutRoute[]>(initial?.mapRoutes ?? []);
+  const [mapPolygons, setMapPolygons] = useState<LayoutPolygon[]>(initial?.mapPolygons ?? []);
   const [mapLegend, setMapLegend] = useState<LayoutLegendItem[]>(initial?.mapLegend ?? []);
-  const [mapMode, setMapMode] = useState<"select" | "point" | "route">("select");
+  const [mapMode, setMapMode] = useState<"select" | "point" | "route" | "polygon">("select");
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
+  const [activePolygonId, setActivePolygonId] = useState<string | null>(null);
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,6 +122,7 @@ export default function DestinationForm({
     const route: LayoutRoute = { id: routeId, name: `Jalur ${mapRoutes.length + 1}`, note: "", kind: "jalur", points: [] };
     setMapRoutes((list) => [...list, route]);
     setActiveRouteId(routeId);
+    setActivePolygonId(null);
     setSelectedPointId(null);
     setMapMode("route");
   }
@@ -145,6 +149,46 @@ export default function DestinationForm({
     if (activeRouteId === routeId) {
       setActiveRouteId(null);
       if (mapMode === "route") setMapMode("select");
+    }
+  }
+
+  function startPolygon() {
+    const polygonId = `g${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const polygon: LayoutPolygon = { id: polygonId, name: `Kawasan ${mapPolygons.length + 1}`, note: "", points: [] };
+    setMapPolygons((list) => [...list, polygon]);
+    setActivePolygonId(polygonId);
+    setActiveRouteId(null);
+    setSelectedPointId(null);
+    setMapMode("polygon");
+  }
+
+  function addPolygonVertex(polygonId: string, x: number, y: number) {
+    setMapPolygons((list) =>
+      list.map((polygon) =>
+        polygon.id === polygonId ? { ...polygon, points: [...polygon.points, { x: round4(x), y: round4(y) }] } : polygon
+      )
+    );
+  }
+
+  function undoPolygonVertex(polygonId: string) {
+    setMapPolygons((list) =>
+      list.map((polygon) => (polygon.id === polygonId ? { ...polygon, points: polygon.points.slice(0, -1) } : polygon))
+    );
+  }
+
+  function clearPolygon(polygonId: string) {
+    setMapPolygons((list) => list.map((polygon) => (polygon.id === polygonId ? { ...polygon, points: [] } : polygon)));
+    setActivePolygonId(polygonId);
+    setActiveRouteId(null);
+    setSelectedPointId(null);
+    setMapMode("polygon");
+  }
+
+  function removePolygon(polygonId: string) {
+    setMapPolygons((list) => list.filter((polygon) => polygon.id !== polygonId));
+    if (activePolygonId === polygonId) {
+      setActivePolygonId(null);
+      if (mapMode === "polygon") setMapMode("select");
     }
   }
 
@@ -203,6 +247,9 @@ export default function DestinationForm({
         mapRoutes: mapRoutes
           .filter((route) => route.points.length > 1)
           .map((route) => ({ ...route, name: route.name.trim() || "Jalur", note: route.note.trim() })),
+        mapPolygons: mapPolygons
+          .filter((polygon) => polygon.points.length >= 3)
+          .map((polygon) => ({ ...polygon, name: polygon.name.trim() || "Kawasan", note: polygon.note.trim() })),
         mapLegend: mapLegend.filter((item) => item.label.trim()).map((item) => ({ ...item, label: item.label.trim() })),
       };
       const next = isNew ? [...list, dest] : list.map((existing) => (existing.id === dest.id ? dest : existing));
@@ -245,7 +292,7 @@ export default function DestinationForm({
       <div className="admin-head">
         <div>
           <h1>{isNew ? "Tulis destinasi baru" : "Ubah destinasi"}</h1>
-          <p className="purpose">Tulis artikel destinasi, isi titik koordinat, lalu kelola titik dan jalur di peta wisata.</p>
+          <p className="purpose">Tulis artikel destinasi, isi titik koordinat, lalu kelola titik, poligon, dan jalur di peta wisata.</p>
         </div>
         <div className="admin-actions">
           <Link className="icon-btn" href="/admin/destinations">
@@ -262,7 +309,7 @@ export default function DestinationForm({
         <ol>
           <li>Tulis nama, ringkasan, dan artikel destinasi seperti menulis berita.</li>
           <li>Isi lintang, bujur, dan informasi kunjungan.</li>
-          <li>Unggah peta wisata A4, lalu kelola titik, jalur, dan legenda di atas peta.</li>
+          <li>Unggah peta wisata A4, lalu kelola titik, poligon, jalur, dan legenda di atas peta.</li>
         </ol>
         <p className="example">
           <strong>Contoh: </strong>
@@ -389,7 +436,7 @@ export default function DestinationForm({
       <div className="card">
         <div className="card-head">
           <h2>Peta wisata</h2>
-          <span className="hint">Layout A4 landscape; titik, jalur, dan legenda digambar tipis di versi web</span>
+          <span className="hint">A4 landscape 29,7 × 21 cm; titik, poligon, garis, dan legenda digambar di versi web</span>
         </div>
 
         <div className="ed-field">
@@ -426,7 +473,7 @@ export default function DestinationForm({
               </button>
             ) : null}
           </div>
-          <span className="ed-help">Peta layout A4 landscape dari tim Geo-Digital Initiative.</span>
+          <span className="ed-help">Peta layout A4 landscape 29,7 × 21 cm dari tim Geo-Digital Initiative.</span>
         </div>
 
         {mapImage ? (
@@ -434,17 +481,26 @@ export default function DestinationForm({
             image={mapImage}
             points={mapPoints}
             routes={mapRoutes}
+            polygons={mapPolygons}
             mode={mapMode}
             activeRouteId={activeRouteId}
+            activePolygonId={activePolygonId}
             selectedPointId={selectedPointId}
             onSelectPoint={setSelectedPointId}
             onSelectRoute={(routeId) => {
               setActiveRouteId(routeId);
+              setActivePolygonId(null);
+              setSelectedPointId(null);
+            }}
+            onSelectPolygon={(polygonId) => {
+              setActivePolygonId(polygonId);
+              setActiveRouteId(null);
               setSelectedPointId(null);
             }}
             onAddPoint={addMapPoint}
             onMovePoint={moveMapPoint}
             onAddRouteVertex={addRouteVertex}
+            onAddPolygonVertex={addPolygonVertex}
             header={
               <div className="map-editor-bar">
                 <button
@@ -457,9 +513,22 @@ export default function DestinationForm({
                 <button type="button" className={`icon-btn${mapMode === "route" ? " is-on" : ""}`} onClick={startRoute}>
                   Tambah jalur
                 </button>
+                <button type="button" className={`icon-btn${mapMode === "polygon" ? " is-on" : ""}`} onClick={startPolygon}>
+                  Tambah poligon
+                </button>
                 {mapMode === "route" && activeRouteId ? (
                   <>
                     <button type="button" className="icon-btn" onClick={() => undoRouteVertex(activeRouteId)}>
+                      Titik terakhir
+                    </button>
+                    <button type="button" className="btn btn-dark btn-sm" onClick={() => setMapMode("select")}>
+                      Selesai
+                    </button>
+                  </>
+                ) : null}
+                {mapMode === "polygon" && activePolygonId ? (
+                  <>
+                    <button type="button" className="icon-btn" onClick={() => undoPolygonVertex(activePolygonId)}>
                       Titik terakhir
                     </button>
                     <button type="button" className="btn btn-dark btn-sm" onClick={() => setMapMode("select")}>
@@ -472,7 +541,9 @@ export default function DestinationForm({
                     ? "Klik peta untuk menaruh titik baru, lalu sunting labelnya di daftar bawah."
                     : mapMode === "route"
                       ? "Klik peta berurutan untuk menggambar jalur. Klik titik yang ada untuk menyambung."
-                      : "Seret titik untuk memindahkan. Klik garis untuk memilih jalur."}
+                      : mapMode === "polygon"
+                        ? "Klik peta berurutan untuk menggambar kawasan. Klik titik yang ada untuk menyambung."
+                        : "Seret titik untuk memindahkan; klik garis atau kawasan untuk memilih. Gunakan + / − atau roda tetikus untuk zoom."}
                 </span>
               </div>
             }
@@ -636,6 +707,99 @@ export default function DestinationForm({
                     placeholder="Contoh: Jalan datar dari gerbang menuju halaman"
                     onClick={(event) => event.stopPropagation()}
                   />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="ed-subhead">
+          <h3>Kawasan peta</h3>
+          <span>Poligon area pada peta wisata.</span>
+        </div>
+        {mapPolygons.length === 0 ? <p className="ed-help">Belum ada kawasan. Tekan Tambah poligon lalu klik peta.</p> : null}
+        <div className="ed-list">
+          {mapPolygons.map((polygon) => {
+            const on = activePolygonId === polygon.id;
+            return (
+              <div
+                className={`ed-item ed-item--compact${on ? " is-active" : ""}`}
+                key={polygon.id}
+                onClick={() => {
+                  setActivePolygonId(polygon.id);
+                  setActiveRouteId(null);
+                  setSelectedPointId(null);
+                }}
+              >
+                <div className="ed-item-head">
+                  <strong>
+                    {polygon.name.trim() || "Kawasan"}
+                    {polygon.points.length > 0 ? ` · ${polygon.points.length} titik` : ""}
+                  </strong>
+                  <div className="ed-item-tools">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setActivePolygonId(polygon.id);
+                        setActiveRouteId(null);
+                        setMapMode("polygon");
+                      }}
+                    >
+                      Gambar
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        clearPolygon(polygon.id);
+                      }}
+                    >
+                      Kosongkan
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn danger"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        removePolygon(polygon.id);
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+                <div className="ed-grid-2">
+                  <div className="ed-field">
+                    <label htmlFor={`mg-name-${polygon.id}`}>Nama kawasan</label>
+                    <input
+                      id={`mg-name-${polygon.id}`}
+                      type="text"
+                      value={polygon.name}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setMapPolygons((list) => list.map((item) => (item.id === polygon.id ? { ...item, name: value } : item)));
+                      }}
+                      placeholder="Contoh: Kawasan dusun"
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </div>
+                  <div className="ed-field">
+                    <label htmlFor={`mg-note-${polygon.id}`}>Keterangan</label>
+                    <input
+                      id={`mg-note-${polygon.id}`}
+                      type="text"
+                      value={polygon.note}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setMapPolygons((list) => list.map((item) => (item.id === polygon.id ? { ...item, note: value } : item)));
+                      }}
+                      placeholder="Contoh: Permukiman dan halaman betang"
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </div>
                 </div>
               </div>
             );

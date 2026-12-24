@@ -55,6 +55,10 @@ export type LayoutLegendKind = "titik" | "jalur" | "kawasan";
 
 export type LayoutLegendItem = { id: string; label: string; kind: LayoutLegendKind };
 
+export type LayoutPolygon = { id: string; name: string; note: string; points: { x: number; y: number }[] };
+
+export type MapGalleryItem = { id: string; title: string; category: string; description: string; image: string };
+
 export type Destination = {
   id: string;
   name: string;
@@ -73,6 +77,7 @@ export type Destination = {
   mapImage: string;
   mapPoints: LayoutPoint[];
   mapRoutes: LayoutRoute[];
+  mapPolygons: LayoutPolygon[];
   mapLegend: LayoutLegendItem[];
 };
 
@@ -150,6 +155,7 @@ export type Database = {
   information: InformationContent;
   news: NewsContent;
   contact: ContactContent;
+  mapGallery: MapGalleryItem[];
   messages: Message[];
 };
 

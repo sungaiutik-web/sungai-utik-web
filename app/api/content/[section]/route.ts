@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAuthed } from "@/lib/auth";
-import { getDb, saveDestinations, saveMessages, saveNews } from "@/lib/db";
-import type { Destination, Message, NewsItem } from "@/lib/types";
+import { getDb, saveDestinations, saveGallery, saveMessages, saveNews } from "@/lib/db";
+import type { Destination, MapGalleryItem, Message, NewsItem } from "@/lib/types";
 
-const ALLOWED = ["news", "destinations", "messages"] as const;
+const ALLOWED = ["news", "destinations", "gallery", "messages"] as const;
 type Allowed = (typeof ALLOWED)[number];
 
 function isAllowed(value: string): value is Allowed {
@@ -17,6 +17,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sec
   const db = await getDb();
   if (section === "news") return NextResponse.json(db.news);
   if (section === "destinations") return NextResponse.json({ destinations: db.tourism.destinations });
+  if (section === "gallery") return NextResponse.json({ items: db.mapGallery });
   return NextResponse.json(db.messages);
 }
 
@@ -35,6 +36,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ sect
     } else if (section === "destinations") {
       if (!Array.isArray(body.destinations)) return NextResponse.json({ error: "Data destinasi tidak valid." }, { status: 400 });
       await saveDestinations(body.destinations as Destination[]);
+    } else if (section === "gallery") {
+      if (!Array.isArray(body.items)) return NextResponse.json({ error: "Data galeri peta tidak valid." }, { status: 400 });
+      await saveGallery(body.items as MapGalleryItem[]);
     } else {
       if (!Array.isArray(body)) return NextResponse.json({ error: "Data pesan tidak valid." }, { status: 400 });
       await saveMessages(body as Message[]);

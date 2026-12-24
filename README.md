@@ -25,7 +25,7 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/` | Hero dinding foto, lalu ringkasan Tentang, Pariwisata, Informasi, Kontak |
 | `/tentang` | Cerita dusun, angka kunci, praktik adat, galeri |
 | `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
-| `/pariwisata` | Peta Wisata tanpa Leaflet: layout A4 landscape tiap destinasi dengan titik, jalur/rute, legenda tipis, artikel destinasi, titik koordinat, serta panel informasi dan dokumentasi lokasi |
+| `/pariwisata` | Peta Wisata tanpa Leaflet: basemap bersih A4 landscape 29,7 × 21 cm tiap destinasi dengan zoom/geser, overlay titik, garis/rute, poligon, legenda, artikel, dokumentasi; tab Peta Destinasi dan Galeri Peta untuk output peta berbagai jenis |
 | `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
 | `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
 | `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |
@@ -63,7 +63,8 @@ Admin hanya mengelola konten yang berubah. Teks halaman, judul, dan meta SEO ada
 | --- | --- |
 | Dashboard | Ringkasan jumlah berita, destinasi, pesan dan petunjuk alur kerja |
 | Berita | Daftar berita dengan pencarian dan filter; editor dibuka sebagai halaman penuh tanpa pop-up, tulisan langsung tampil terformat, unggah sampul dan galeri, berita unggulan |
-| Destinasi | Daftar destinasi dan halaman editor berpola artikel berita: konten utama dengan editor teks berformat, titik koordinat dan informasi kunjungan, peta wisata layout A4 dengan manajemen titik/jalur/legenda, dokumentasi lokasi |
+| Destinasi | Daftar destinasi dan editor berpola artikel: konten utama dengan editor teks berformat, titik koordinat dan informasi kunjungan, peta wisata A4 dengan zoom dan manajemen titik/jalur/poligon/legenda, dokumentasi lokasi |
+| Galeri Peta | Daftar output peta berbagai jenis untuk tab Galeri Peta: judul, jenis peta, keterangan, gambar, sunting dan hapus |
 | Pesan Masuk | Pesan dari formulir Kontak, bisa dihapus setelah ditangani |
 
 Setiap halaman admin memuat kotak **Cara mengisi** dan **Contoh**, dan setiap kolom punya teks
@@ -88,7 +89,8 @@ oleh `components/ArticleContent.tsx`. Konten lama berformat Markdown dikonversi 
 
 Proyek Supabase berisi:
 
-- `destinations`: destinasi pariwisata (id, nama, kategori, koordinat, tautan Google Maps, ringkasan, isi artikel HTML `content`, gambar peta wisata `map_image`, titik `map_points`, jalur `map_routes`, legenda `map_legend`, dokumentasi, fasilitas, tips, urutan).
+- `destinations`: destinasi pariwisata (id, nama, kategori, koordinat, tautan Google Maps, ringkasan, isi artikel HTML `content`, basemap `map_image`, titik `map_points`, jalur `map_routes`, poligon `map_polygons`, legenda `map_legend`, dokumentasi, fasilitas, tips, urutan).
+- `map_gallery`: galeri output peta (id, judul, jenis peta, keterangan, gambar, urutan).
 - `news`: berita (id, slug, judul, kategori, tanggal, ringkasan, isi Markdown, sampul, galeri, penulis, unggulan, urutan).
 - `messages` (id uuid, name, contact, body, created_at): pesan formulir Kontak.
 - `admin_whitelist` (email): daftar email pengurus yang boleh mengubah isi.
@@ -112,6 +114,7 @@ supabase/migrations/0004_custom_maps_and_routes.sql tabel custom_maps, hapus cen
 supabase/migrations/0005_destination_drone_map.sql kolom drone_map di destinations, hapus tabel custom_maps
 supabase/migrations/0006_destination_wisata_overlay.sql rename drone_map ke map_image, tambah map_points, map_routes, map_legend
 supabase/migrations/0007_destination_article_content.sql kolom content artikel destinasi, hapus description dan sub_points
+supabase/migrations/0008_polygons_and_map_gallery.sql kolom map_polygons dan tabel map_gallery
 supabase/seed.sql                          isi awal destinasi dan berita dari data/db.json
 ```
 
@@ -136,10 +139,12 @@ Next.js 16 App Router, React 19, TypeScript, CSS biasa (token di `app/globals.cs
 dan IBM Plex Mono lewat `next/font`. Peta publik dan admin tidak memakai Leaflet; hanya peta wisata
 layout buatan tim Geo-Digital Initiative yang ditampilkan.
 
-Peta wisata tiap destinasi memakai gambar layout A4 landscape di `public/maps/<id>.webp`. Karena peta
-asli tim Geo-Digital Initiative belum tersedia, gambar tersebut masih dummy yang dibuat
-`scripts/make-dummy-maps.mjs`; titik, jalur, dan legenda awal digambar tipis di atasnya sebagai overlay
-SVG dan dapat diganti di admin destinasi saat peta asli sudah ada.
+Peta wisata tiap destinasi memakai basemap bersih (tanpa simbol/label) A4 landscape 29,7 × 21 cm
+di `public/maps/<id>.webp` beresolusi 2376×1680. Karena basemap asli tim Geo-Digital Initiative belum
+tersedia, gambar tersebut masih dummy yang dibuat `scripts/make-dummy-maps.mjs`; titik, garis, poligon,
+dan legenda digambar di admin sebagai overlay di atas peta. Zoom/geser peta tersedia di halaman publik
+dan editor admin. Tiga gambar contoh output peta untuk tab Galeri Peta (`public/maps/galeri-1..3.webp`)
+dibuat skrip yang sama dan dapat diganti lewat menu Galeri Peta di admin.
 
 ```
 app/

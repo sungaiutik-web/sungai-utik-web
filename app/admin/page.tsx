@@ -9,6 +9,7 @@ export default async function AdminDashboard() {
     { value: db.news.items.length, label: "Berita tersimpan" },
     { value: db.tourism.destinations.length, label: "Destinasi" },
     { value: db.tourism.destinations.filter((dest) => dest.mapImage).length, label: "Peta wisata" },
+    { value: db.mapGallery.length, label: "Galeri peta" },
     { value: db.messages.length, label: "Pesan masuk" },
   ];
 
@@ -32,7 +33,7 @@ export default async function AdminDashboard() {
       <div className="guide">
         <h2>Cara kerja admin</h2>
         <ol>
-          <li>Pilih menu di kiri: Berita untuk menulis kabar, Destinasi untuk artikel destinasi dan peta wisata, atau Pesan Masuk untuk pesan tamu.</li>
+          <li>Pilih menu di kiri: Berita, Destinasi, Galeri Peta, atau Pesan Masuk.</li>
           <li>Baca kotak Cara mengisi di bagian atas setiap halaman. Isinya menjelaskan fungsi kolom dan contoh pengisian.</li>
           <li>Ubah isian, lalu tekan Simpan perubahan. Tombol Lihat di halaman membuka bagian itu di situs.</li>
           <li>Periksa kembali hasilnya di situs. Jika ada salah, kembali ke admin dan sunting lagi.</li>
@@ -63,6 +64,11 @@ export default async function AdminDashboard() {
           <strong>Destinasi pariwisata</strong>
           <span>Artikel destinasi seperti berita, titik koordinat, peta wisata dengan titik, jalur, legenda, dan dokumentasi lokasi.</span>
           <em>{db.tourism.destinations.length} destinasi</em>
+        </Link>
+        <Link className="menu-card" href="/admin/galeri">
+          <strong>Galeri peta</strong>
+          <span>Output peta berbagai jenis untuk tab Galeri Peta halaman Pariwisata.</span>
+          <em>{db.mapGallery.length} peta</em>
         </Link>
         <Link className="menu-card" href="/admin/pesan">
           <strong>Pesan masuk</strong>

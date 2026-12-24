@@ -262,6 +262,39 @@
             ]
           }
         ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Kawasan dusun",
+            "note": "Permukiman dan halaman rumah betang.",
+            "points": [
+              {
+                "x": 0.32,
+                "y": 0.42
+              },
+              {
+                "x": 0.56,
+                "y": 0.34
+              },
+              {
+                "x": 0.77,
+                "y": 0.45
+              },
+              {
+                "x": 0.75,
+                "y": 0.68
+              },
+              {
+                "x": 0.55,
+                "y": 0.77
+              },
+              {
+                "x": 0.3,
+                "y": 0.67
+              }
+            ]
+          }
+        ],
         "mapLegend": [
           {
             "id": "l1",
@@ -377,6 +410,35 @@
             ]
           }
         ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Hutan adat",
+            "note": "Kawasan hutan adat yang dijaga warga.",
+            "points": [
+              {
+                "x": 0.06,
+                "y": 0.12
+              },
+              {
+                "x": 0.42,
+                "y": 0.1
+              },
+              {
+                "x": 0.5,
+                "y": 0.34
+              },
+              {
+                "x": 0.34,
+                "y": 0.5
+              },
+              {
+                "x": 0.08,
+                "y": 0.46
+              }
+            ]
+          }
+        ],
         "mapLegend": [
           {
             "id": "l1",
@@ -465,6 +527,47 @@
             ]
           }
         ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Sempadan sungai",
+            "note": "Koridor sungai dan tepian perahu.",
+            "points": [
+              {
+                "x": 0.74,
+                "y": 0.08
+              },
+              {
+                "x": 0.88,
+                "y": 0.08
+              },
+              {
+                "x": 0.85,
+                "y": 0.4
+              },
+              {
+                "x": 0.72,
+                "y": 0.72
+              },
+              {
+                "x": 0.62,
+                "y": 1.0
+              },
+              {
+                "x": 0.52,
+                "y": 1.0
+              },
+              {
+                "x": 0.66,
+                "y": 0.66
+              },
+              {
+                "x": 0.76,
+                "y": 0.38
+              }
+            ]
+          }
+        ],
         "mapLegend": [
           {
             "id": "l1",
@@ -548,6 +651,35 @@
               {
                 "x": 0.43,
                 "y": 0.47
+              }
+            ]
+          }
+        ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Kawasan dusun",
+            "note": "Area permukiman sisi barat rumah betang.",
+            "points": [
+              {
+                "x": 0.3,
+                "y": 0.36
+              },
+              {
+                "x": 0.52,
+                "y": 0.34
+              },
+              {
+                "x": 0.6,
+                "y": 0.5
+              },
+              {
+                "x": 0.52,
+                "y": 0.64
+              },
+              {
+                "x": 0.32,
+                "y": 0.6
               }
             ]
           }
@@ -667,6 +799,31 @@
             ]
           }
         ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Kebun warga",
+            "note": "Areal kebun bahan masakan warga.",
+            "points": [
+              {
+                "x": 0.24,
+                "y": 0.62
+              },
+              {
+                "x": 0.42,
+                "y": 0.6
+              },
+              {
+                "x": 0.45,
+                "y": 0.8
+              },
+              {
+                "x": 0.26,
+                "y": 0.84
+              }
+            ]
+          }
+        ],
         "mapLegend": [
           {
             "id": "l1",
@@ -756,6 +913,31 @@
             ]
           }
         ],
+        "mapPolygons": [
+          {
+            "id": "g1",
+            "name": "Kawasan homestay",
+            "note": "Rumah-rumah warga yang menerima tamu menginap.",
+            "points": [
+              {
+                "x": 0.34,
+                "y": 0.56
+              },
+              {
+                "x": 0.54,
+                "y": 0.56
+              },
+              {
+                "x": 0.56,
+                "y": 0.72
+              },
+              {
+                "x": 0.36,
+                "y": 0.73
+              }
+            ]
+          }
+        ],
         "mapLegend": [
           {
             "id": "l1",
@@ -839,6 +1021,7 @@
             ]
           }
         ],
+        "mapPolygons": [],
         "mapLegend": [
           {
             "id": "l1",
@@ -1131,5 +1314,28 @@
       }
     ]
   },
-  "messages": []
+  "messages": [],
+  "mapGallery": [
+    {
+      "id": "peta-wisata-dusun",
+      "title": "Peta Wisata Dusun",
+      "category": "Peta Tematik",
+      "description": "Tata letak destinasi, jalur, dan kawasan dusun Sungai Utik.",
+      "image": "/maps/galeri-1.webp"
+    },
+    {
+      "id": "peta-kawasan-hutan-adat",
+      "title": "Peta Kawasan Hutan Adat",
+      "category": "Peta Kawasan",
+      "description": "Gambaran kawasan hutan adat dan titik penting di dalamnya.",
+      "image": "/maps/galeri-2.webp"
+    },
+    {
+      "id": "peta-akses-dan-sungai",
+      "title": "Peta Akses dan Sungai",
+      "category": "Peta Tematik",
+      "description": "Jalur akses menuju dusun dan alur Sungai Utik.",
+      "image": "/maps/galeri-3.webp"
+    }
+  ]
 }

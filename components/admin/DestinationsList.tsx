@@ -71,7 +71,7 @@ export default function DestinationsList({
         <h2>Cara mengisi</h2>
         <ol>
           <li>Tekan Tambah destinasi, lalu tulis artikel dan titik koordinatnya.</li>
-          <li>Unggah peta wisata A4, lalu kelola titik, jalur, dan legenda di atas peta.</li>
+          <li>Unggah peta wisata A4, lalu kelola titik, poligon, jalur, dan legenda di atas peta.</li>
           <li>Lengkapi informasi kunjungan dan foto dokumentasi, lalu simpan.</li>
         </ol>
         <p className="example">
