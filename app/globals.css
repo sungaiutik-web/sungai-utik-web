@@ -4003,8 +4003,9 @@ main + .site-footer {
 
 .wisata-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 .wtab {
@@ -4088,14 +4089,26 @@ main + .site-footer {
 }
 
 .wisata-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(20px, 3vw, 36px);
   margin-top: 16px;
   padding: clamp(18px, 2.4vw, 28px);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--white);
+}
+
+.wisata-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wisata-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3vw, 36px);
 }
 
 .wisata-main,
@@ -4388,6 +4401,80 @@ main + .site-footer {
 
 .wisata-mapcol {
   width: 100%;
+  margin-top: 12px;
+}
+
+.wisata-legend-tab {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.orient-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+
+.compass {
+  flex: none;
+  width: 76px;
+  height: 86px;
+  color: var(--ink);
+}
+
+.orient-card .block-title {
+  margin-bottom: 4px;
+}
+
+.orient-note {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 30ch;
+}
+
+.legend-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.legend-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend-meta {
+  margin-top: 14px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.legend-block .wisata-credit {
+  margin-top: 12px;
 }
 
 .wisata-empty {
@@ -4601,26 +4688,6 @@ main + .site-footer {
   box-shadow: 0 0 0 3px rgba(207, 10, 22, 0.25), 0 0 0 1px rgba(18, 18, 18, 0.3);
 }
 
-.wmap-label {
-  padding: 1px 7px;
-  border: 1px solid rgba(18, 18, 18, 0.12);
-  border-radius: 999px;
-  background: rgba(243, 242, 239, 0.82);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-  color: #1b1b1e;
-  white-space: nowrap;
-  transition: background var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t) var(--ease);
-}
-
-.wmap-point.is-on .wmap-label {
-  border-color: var(--red);
-  background: var(--red);
-  color: #ffffff;
-}
-
 .wmap-zoom {
   position: absolute;
   top: 12px;
@@ -4659,33 +4726,6 @@ main + .site-footer {
   color: #ffffff;
 }
 
-.wmap-legend {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px 12px;
-  max-width: calc(100% - 24px);
-  padding: 8px 11px;
-  border: 1px solid rgba(18, 18, 18, 0.14);
-  border-radius: 8px;
-  background: rgba(243, 242, 239, 0.86);
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 9px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #2a2a2a;
-  pointer-events: none;
-}
-
-.wmap-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
 .wmap-sym {
   display: inline-block;
   flex: none;
@@ -4712,35 +4752,8 @@ main + .site-footer {
   background: rgba(27, 27, 30, 0.14);
 }
 
-.wmap-popup {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  max-width: 230px;
-  padding: 9px 11px;
-  border: 1px solid rgba(18, 18, 18, 0.14);
-  border-radius: 10px;
-  background: rgba(243, 242, 239, 0.94);
-  pointer-events: none;
-}
-
-.wmap-popup strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.wmap-popup p {
-  margin: 2px 0 0;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
 @media (max-width: 960px) {
-  .wisata-panel {
+  .wisata-cols {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
@@ -4777,22 +4790,13 @@ main + .site-footer {
     font-size: 8px;
   }
 
-  .wmap-label {
-    padding: 1px 4px;
-    font-size: 7.5px;
+  .wisata-legend-tab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
-  .wmap-legend {
-    left: 8px;
-    bottom: 8px;
-    gap: 2px 8px;
-    max-width: calc(100% - 16px);
-    padding: 5px 7px;
-    font-size: 7.5px;
-  }
-
-  .wmap-popup {
-    display: none;
+  .legend-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

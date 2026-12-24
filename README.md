@@ -25,7 +25,7 @@ Tanpa `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, situs mema
 | `/` | Hero dinding foto, lalu ringkasan Tentang, Pariwisata, Informasi, Kontak |
 | `/tentang` | Cerita dusun, angka kunci, praktik adat, galeri |
 | `/organisasi` | Pokdarwis Keling Menua dan Gerempong Menua Judan |
-| `/pariwisata` | Peta Wisata tanpa Leaflet: basemap bersih A4 landscape 29,7 × 21 cm tiap destinasi dengan zoom/geser, overlay titik, garis/rute, poligon, legenda, artikel, dokumentasi; tab Peta Destinasi dan Galeri Peta untuk output peta berbagai jenis |
+| `/pariwisata` | Peta Wisata tanpa Leaflet: tab Peta Destinasi/Galeri Peta dan chip destinasi di atas basemap bersih A4 landscape 29,7 × 21 cm dengan zoom/geser; peta hanya memuat titik, garis/rute, dan poligon, sedangkan tab Informasi serta tab Legenda & Arah Utara ada di bawah peta; Galeri Peta memamerkan output peta berbagai jenis |
 | `/informasi` | Penghargaan, data kunjungan, FAQ, informasi tambahan |
 | `/berita` | Halaman berita mengikuti pola SAYBA ARC: hero gelap dengan pencarian, filter kategori berhitung, blok Sorotan 1 sampai 3, lalu daftar baris berfoto dengan efek tilt |
 | `/berita/[slug]` | Artikel berita: remah roti, pil kategori, fakta artikel, sampul, isi berformat, sidebar sticky berisi ajakan kunjungan dan artikel lain |

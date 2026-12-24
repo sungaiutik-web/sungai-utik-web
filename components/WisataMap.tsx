@@ -38,9 +38,6 @@ export default function WisataMap({
   activePolygonId: string | null;
   onSelectPolygon: (id: string | null) => void;
 }) {
-  const activePoint = dest.mapPoints.find((point) => point.id === activePointId) ?? null;
-  const activePolygon = dest.mapPolygons.find((polygon) => polygon.id === activePolygonId) ?? null;
-
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomRef = useRef(1);
   const offsetRef = useRef({ x: 0, y: 0 });
@@ -219,10 +216,10 @@ export default function WisataMap({
                 style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
                 onClick={() => onSelectPoint(point.id)}
                 aria-pressed={on}
+                title={`${point.label}${point.note ? `: ${point.note}` : ""}`}
                 aria-label={`${point.label}${point.note ? `: ${point.note}` : ""}`}
               >
                 <span className="wmap-dot" aria-hidden="true" />
-                <span className="wmap-label">{point.label}</span>
               </button>
             );
           })}
@@ -240,29 +237,6 @@ export default function WisataMap({
           {Math.round(zoom * 100)}%
         </button>
       </div>
-
-      {dest.mapLegend.length > 0 ? (
-        <div className="wmap-legend" aria-label="Legenda peta">
-          {dest.mapLegend.map((item) => (
-            <span className="wmap-legend-item" key={item.id}>
-              <i className={`wmap-sym sym-${item.kind}`} aria-hidden="true" />
-              {item.label}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      {activePolygon ? (
-        <div className="wmap-popup" aria-live="polite">
-          <strong>{activePolygon.name}</strong>
-          {activePolygon.note ? <p>{activePolygon.note}</p> : null}
-        </div>
-      ) : activePoint?.note ? (
-        <div className="wmap-popup" aria-live="polite">
-          <strong>{activePoint.label}</strong>
-          <p>{activePoint.note}</p>
-        </div>
-      ) : null}
     </figure>
   );
 }

@@ -12,6 +12,7 @@ const ROUTE_KIND_LABEL: Record<LayoutRouteKind, string> = {
 
 export default function Tourism({ tourism, gallery }: { tourism: TourismContent; gallery: MapGalleryItem[] }) {
   const [tab, setTab] = useState<"destinasi" | "galeri">("destinasi");
+  const [panelTab, setPanelTab] = useState<"info" | "legenda">("info");
   const [selectedId, setSelectedId] = useState<string>(tourism.destinations[0]?.id ?? "");
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
   const [selectedMapRoute, setSelectedMapRoute] = useState<string | null>(null);
@@ -31,36 +32,19 @@ export default function Tourism({ tourism, gallery }: { tourism: TourismContent;
       ? selectedPolygonId
       : null;
 
+  const routes = selected?.mapRoutes.filter((route) => route.points.length > 1) ?? [];
+  const polygons = selected?.mapPolygons.filter((polygon) => polygon.points.length >= 3) ?? [];
+
   function pickDestination(id: string) {
     setSelectedId(id);
     setSelectedPointId(null);
     setSelectedMapRoute(null);
     setSelectedPolygonId(null);
+    setPanelTab("info");
   }
 
   return (
     <>
-      {selected ? (
-        <div className="wisata-mapcol">
-          {selected.mapImage ? (
-            <WisataMap
-              dest={selected}
-              activePointId={activePointId}
-              onSelectPoint={setSelectedPointId}
-              activeRouteId={activeMapRoute}
-              onSelectRoute={setSelectedMapRoute}
-              activePolygonId={activePolygonId}
-              onSelectPolygon={setSelectedPolygonId}
-            />
-          ) : (
-            <div className="wisata-empty">
-              <strong>Peta wisata belum tersedia</strong>
-              <p>Peta layout untuk {selected.name} belum diunggah. Pengelola dapat menambahkannya melalui admin destinasi.</p>
-            </div>
-          )}
-        </div>
-      ) : null}
-
       <div className="wisata-tabs" role="tablist" aria-label="Tampilan pariwisata">
         <button
           type="button"
@@ -82,118 +66,157 @@ export default function Tourism({ tourism, gallery }: { tourism: TourismContent;
         </button>
       </div>
 
-      {tab === "destinasi" ? (
-        selected ? (
-          <>
-            <div className="chips wisata-chips" role="group" aria-label="Pilih destinasi">
-              {tourism.destinations.map((dest) => (
-                <button
-                  key={dest.id}
-                  type="button"
-                  className={`chip${dest.id === selected.id ? " is-on" : ""}`}
-                  aria-pressed={dest.id === selected.id}
-                  onClick={() => pickDestination(dest.id)}
-                >
-                  {dest.name}
-                </button>
-              ))}
+      {tab === "destinasi" && selected ? (
+        <>
+          <div className="chips wisata-chips" role="group" aria-label="Pilih destinasi">
+            {tourism.destinations.map((dest) => (
+              <button
+                key={dest.id}
+                type="button"
+                className={`chip${dest.id === selected.id ? " is-on" : ""}`}
+                aria-pressed={dest.id === selected.id}
+                onClick={() => pickDestination(dest.id)}
+              >
+                {dest.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="wisata-mapcol">
+            {selected.mapImage ? (
+              <WisataMap
+                dest={selected}
+                activePointId={activePointId}
+                onSelectPoint={setSelectedPointId}
+                activeRouteId={activeMapRoute}
+                onSelectRoute={setSelectedMapRoute}
+                activePolygonId={activePolygonId}
+                onSelectPolygon={setSelectedPolygonId}
+              />
+            ) : (
+              <div className="wisata-empty">
+                <strong>Peta wisata belum tersedia</strong>
+                <p>Peta layout untuk {selected.name} belum diunggah. Pengelola dapat menambahkannya melalui admin destinasi.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="wisata-panel">
+            <div className="wisata-subtabs" role="tablist" aria-label="Keterangan destinasi">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={panelTab === "info"}
+                className={`wtab${panelTab === "info" ? " is-on" : ""}`}
+                onClick={() => setPanelTab("info")}
+              >
+                Informasi
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={panelTab === "legenda"}
+                className={`wtab${panelTab === "legenda" ? " is-on" : ""}`}
+                onClick={() => setPanelTab("legenda")}
+              >
+                Legenda & Arah Utara
+              </button>
             </div>
 
-            <div className="wisata-panel">
-              <div className="wisata-main">
-                <div className="wisata-head">
-                  <p className="org-role">{categoryLabel(selected.category)}</p>
-                  <h3>{selected.name}</h3>
-                  <p className="detail-summary">{selected.summary}</p>
+            {panelTab === "info" ? (
+              <div className="wisata-cols">
+                <div className="wisata-main">
+                  <div className="wisata-head">
+                    <p className="org-role">{categoryLabel(selected.category)}</p>
+                    <h3>{selected.name}</h3>
+                    <p className="detail-summary">{selected.summary}</p>
+                  </div>
+
+                  {selected.content ? (
+                    <div className="wisata-prose prose" dangerouslySetInnerHTML={{ __html: selected.content }} />
+                  ) : null}
+
+                  <dl className="info-grid">
+                    <div>
+                      <dt>Durasi kunjungan</dt>
+                      <dd>{selected.duration || "-"}</dd>
+                    </div>
+                    <div>
+                      <dt>Waktu terbaik</dt>
+                      <dd>{selected.bestTime || "-"}</dd>
+                    </div>
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <dt>Akses</dt>
+                      <dd>{selected.access || "-"}</dd>
+                    </div>
+                    {selected.facilities.length > 0 ? (
+                      <div style={{ gridColumn: "1 / -1" }}>
+                        <dt>Fasilitas</dt>
+                        <dd className="facilities">
+                          {selected.facilities.map((item, i) => (
+                            <span key={i}>{item}</span>
+                          ))}
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+
+                  {selected.tips.length > 0 ? (
+                    <ul className="tips">
+                      {selected.tips.map((tip, i) => (
+                        <li key={i}>{tip}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  <div className="wisata-links">
+                    <a
+                      className="gmaps-link"
+                      href={selected.gmapsUrl || `https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Buka di Google Maps
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </a>
+                  </div>
                 </div>
 
-                {selected.content ? (
-                  <div className="wisata-prose prose" dangerouslySetInnerHTML={{ __html: selected.content }} />
-                ) : null}
-
-                <dl className="info-grid">
-                  <div>
-                    <dt>Durasi kunjungan</dt>
-                    <dd>{selected.duration || "-"}</dd>
-                  </div>
-                  <div>
-                    <dt>Waktu terbaik</dt>
-                    <dd>{selected.bestTime || "-"}</dd>
-                  </div>
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <dt>Akses</dt>
-                    <dd>{selected.access || "-"}</dd>
-                  </div>
-                  {selected.facilities.length > 0 ? (
-                    <div style={{ gridColumn: "1 / -1" }}>
-                      <dt>Fasilitas</dt>
-                      <dd className="facilities">
-                        {selected.facilities.map((item, i) => (
-                          <span key={i}>{item}</span>
-                        ))}
-                      </dd>
+                <div className="wisata-side">
+                  {selected.mapPoints.length > 0 ? (
+                    <div className="wisata-block">
+                      <p className="block-title">Titik pada peta</p>
+                      <ul className="wisata-points">
+                        {selected.mapPoints.map((point) => {
+                          const on = point.id === activePointId;
+                          return (
+                            <li key={point.id}>
+                              <button
+                                type="button"
+                                className={`wisata-point${on ? " is-on" : ""}`}
+                                onClick={() => setSelectedPointId(point.id)}
+                                aria-pressed={on}
+                              >
+                                <span className="wisata-point-dot" aria-hidden="true" />
+                                <span className="wisata-point-body">
+                                  <strong>{point.label}</strong>
+                                  {point.note ? <em>{point.note}</em> : null}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </div>
                   ) : null}
-                </dl>
 
-                {selected.tips.length > 0 ? (
-                  <ul className="tips">
-                    {selected.tips.map((tip, i) => (
-                      <li key={i}>{tip}</li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                <div className="wisata-links">
-                  <a
-                    className="gmaps-link"
-                    href={selected.gmapsUrl || `https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Buka di Google Maps
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                      <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-
-              <div className="wisata-side">
-                {selected.mapPoints.length > 0 ? (
-                  <div className="wisata-block">
-                    <p className="block-title">Titik pada peta</p>
-                    <ul className="wisata-points">
-                      {selected.mapPoints.map((point) => {
-                        const on = point.id === activePointId;
-                        return (
-                          <li key={point.id}>
-                            <button
-                              type="button"
-                              className={`wisata-point${on ? " is-on" : ""}`}
-                              onClick={() => setSelectedPointId(point.id)}
-                              aria-pressed={on}
-                            >
-                              <span className="wisata-point-dot" aria-hidden="true" />
-                              <span className="wisata-point-body">
-                                <strong>{point.label}</strong>
-                                {point.note ? <em>{point.note}</em> : null}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ) : null}
-
-                {selected.mapRoutes.filter((route) => route.points.length > 1).length > 0 ? (
-                  <div className="wisata-block">
-                    <p className="block-title">Jalur dan rute</p>
-                    <div className="wisata-routes">
-                      {selected.mapRoutes
-                        .filter((route) => route.points.length > 1)
-                        .map((route) => {
+                  {routes.length > 0 ? (
+                    <div className="wisata-block">
+                      <p className="block-title">Jalur dan rute</p>
+                      <div className="wisata-routes">
+                        {routes.map((route) => {
                           const on = route.id === activeMapRoute;
                           return (
                             <button
@@ -214,17 +237,15 @@ export default function Tourism({ tourism, gallery }: { tourism: TourismContent;
                             </button>
                           );
                         })}
+                      </div>
                     </div>
-                  </div>
-                ) : null}
+                  ) : null}
 
-                {selected.mapPolygons.filter((polygon) => polygon.points.length >= 3).length > 0 ? (
-                  <div className="wisata-block">
-                    <p className="block-title">Kawasan peta</p>
-                    <ul className="wisata-points">
-                      {selected.mapPolygons
-                        .filter((polygon) => polygon.points.length >= 3)
-                        .map((polygon) => {
+                  {polygons.length > 0 ? (
+                    <div className="wisata-block">
+                      <p className="block-title">Kawasan peta</p>
+                      <ul className="wisata-points">
+                        {polygons.map((polygon) => {
                           const on = polygon.id === activePolygonId;
                           return (
                             <li key={polygon.id}>
@@ -243,32 +264,71 @@ export default function Tourism({ tourism, gallery }: { tourism: TourismContent;
                             </li>
                           );
                         })}
-                    </ul>
-                  </div>
-                ) : null}
-
-                {selected.images.length > 0 ? (
-                  <div className="wisata-block">
-                    <p className="block-title">Dokumentasi lokasi</p>
-                    <div className="wisata-gallery">
-                      {selected.images.map((shot, i) => (
-                        <figure key={i}>
-                          <span className="media-frame">
-                            <img src={shot.src} alt={shot.caption || selected.name} loading="lazy" />
-                          </span>
-                          {shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
-                        </figure>
-                      ))}
+                      </ul>
                     </div>
-                  </div>
-                ) : null}
+                  ) : null}
 
-                <p className="wisata-credit">Peta: Tim Geo-Digital Initiative ARUTALA 2027</p>
+                  {selected.images.length > 0 ? (
+                    <div className="wisata-block">
+                      <p className="block-title">Dokumentasi lokasi</p>
+                      <div className="wisata-gallery">
+                        {selected.images.map((shot, i) => (
+                          <figure key={i}>
+                            <span className="media-frame">
+                              <img src={shot.src} alt={shot.caption || selected.name} loading="lazy" />
+                            </span>
+                            {shot.caption ? <figcaption>{shot.caption}</figcaption> : null}
+                          </figure>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          </>
-        ) : null
-      ) : (
+            ) : (
+              <div className="wisata-legend-tab">
+                <div className="orient-card">
+                  <svg className="compass" viewBox="0 0 88 100" aria-hidden="true">
+                    <text x="44" y="12" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">
+                      U
+                    </text>
+                    <circle cx="44" cy="54" r="32" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                    <circle cx="44" cy="54" r="26" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.35" />
+                    <path d="M44 28 L53 58 L44 51 L35 58 Z" fill="#cf0a16" />
+                    <path d="M44 80 L37 60 L44 64 L51 60 Z" fill="#121212" />
+                  </svg>
+                  <div>
+                    <p className="block-title">Arah utara</p>
+                    <p className="orient-note">Orientasi peta mengikuti peta asli; utara berada di atas.</p>
+                  </div>
+                </div>
+
+                <div className="legend-block">
+                  <p className="block-title">Legenda peta</p>
+                  {selected.mapLegend.length > 0 ? (
+                    <ul className="legend-list">
+                      {selected.mapLegend.map((item) => (
+                        <li key={item.id}>
+                          <i className={`wmap-sym sym-${item.kind}`} aria-hidden="true" />
+                          {item.label}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="legend-empty">Belum ada legenda untuk peta ini.</p>
+                  )}
+                  <p className="legend-meta">
+                    {selected.mapPoints.length} titik · {routes.length} jalur · {polygons.length} kawasan
+                  </p>
+                  <p className="wisata-credit">Peta: Tim Geo-Digital Initiative ARUTALA 2027</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      ) : null}
+
+      {tab === "galeri" ? (
         <div className="galeri-peta">
           {gallery.length > 0 ? (
             <div className="galeri-grid">
@@ -292,7 +352,7 @@ export default function Tourism({ tourism, gallery }: { tourism: TourismContent;
             </div>
           )}
         </div>
-      )}
+      ) : null}
     </>
   );
 }
